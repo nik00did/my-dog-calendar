@@ -1,0 +1,25 @@
+{
+  "name": "my-dog-calendar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "web",
+    "api"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "dev:web": "npm run dev -w web",
+    "dev:api": "npm run dev -w api",
+    "build": "npm run build -w web",
+    "build:web": "npm run build -w web",
+    "build:api": "npm run build -w api",
+    "preview": "npm run preview -w web",
+    "typecheck": "npm run typecheck -w web && npm run typecheck -w api",
+    "lint": "node scripts/not-configured.mjs lint",
+    "test": "node scripts/not-configured.mjs test"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true
+  }
+}

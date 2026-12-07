@@ -1,0 +1,14 @@
+{
+  "name": "@my-dog-calendar/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node -e \"console.log('api: stub only until G3 — no server yet')\"",
+    "build": "node -e \"console.log('api: stub only until G3 — nothing to build')\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

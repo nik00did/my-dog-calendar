@@ -1,3 +1,6 @@
+# Cursor local (plans, agent context — not for git)
+.cursor/
+
 # Logs
 logs
 *.log
