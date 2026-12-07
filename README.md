@@ -15,11 +15,14 @@ Personal dog-walk calendar (mobile-first PWA). Monorepo: `web` + `api`.
 npm install
 npm run dev          # web (Vite)
 npm run typecheck
+npm run lint
+npm run test
+npm run test:coverage
 npm run build
-npm run lint         # placeholder until G1.2
-npm run test         # placeholder until G1.2
 ```
+
+Pre-commit (Husky): typecheck → test → lint.
 
 ## Status
 
-**G1.1** — monorepo scaffold. Tooling (ESLint, Jest, Husky, CI) comes in G1.2+.
+**G1.2** — ESLint, Prettier, Jest (coverage threshold 100%), Husky. Next: G1.3 CI.

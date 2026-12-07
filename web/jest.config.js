@@ -1,0 +1,38 @@
+export default {
+    testEnvironment: "jsdom",
+    extensionsToTreatAsEsm: [".ts", ".tsx"],
+    transform: {
+        "^.+\\.tsx?$": [
+            "ts-jest",
+            {
+                useESM: true,
+                tsconfig: "tsconfig.app.json",
+            },
+        ],
+    },
+    moduleNameMapper: {
+        "\\.(css)$": "<rootDir>/tests/styleMock.js",
+        "^@src/(.*)\\.tsx$": "<rootDir>/src/$1.tsx",
+        "^@src/(.*)\\.ts$": "<rootDir>/src/$1.ts",
+        "^@src/(.*)$": "<rootDir>/src/$1",
+        "^(\\.{1,2}/.*)\\.tsx?$": "$1",
+    },
+    testMatch: ["<rootDir>/tests/**/*.test.{ts,tsx}"],
+    setupFiles: ["<rootDir>/jest.globals.js"],
+    setupFilesAfterEnv: ["<rootDir>/tests/setup.ts"],
+    collectCoverageFrom: [
+        "src/**/*.{ts,tsx}",
+        "!src/main.tsx",
+        "!src/vite-env.d.ts",
+    ],
+    coverageDirectory: "coverage",
+    coverageProvider: "v8",
+    coverageThreshold: {
+        global: {
+            branches: 100,
+            functions: 100,
+            lines: 100,
+            statements: 100,
+        },
+    },
+}
