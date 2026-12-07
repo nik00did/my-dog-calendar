@@ -23,6 +23,9 @@ npm run build
 
 Pre-commit (Husky): typecheck → test → lint.
 
+CI (GitHub Actions on PR / `main`): typecheck → lint → test:coverage → build.  
+Pages deploy is deferred until the app is ready for real use.
+
 ## Status
 
-**G1.2** — ESLint, Prettier, Jest (coverage threshold 100%), Husky. Next: G1.3 CI.
+**G1.3** — CI pipeline without deploy. Next: G1.4 app shell.
