@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom"
 import Icon from "@src/shared/ui/atoms/Icon"
 import Text from "@src/shared/ui/atoms/Text"
+import { joinClassNames } from "@src/shared/utils"
 import type { NavItemProps } from "./types.ts"
 import styles from "./NavItem.module.css"
 
@@ -16,13 +17,11 @@ function NavItem({
             to={to}
             end={end}
             className={({ isActive }) =>
-                [
+                joinClassNames(
                     styles.item,
                     styles[`layout-${layout}`],
                     isActive ? styles.active : null,
-                ]
-                    .filter(Boolean)
-                    .join(" ")
+                )
             }
         >
             <Icon name={icon} />

@@ -1,4 +1,4 @@
-import { usePreferDesktopShell } from "@src/app/hooks/usePreferDesktopShell.ts"
+import usePreferDesktopShell from "@src/app/hooks/usePreferDesktopShell"
 import DesktopAppShell from "@src/shells/desktop"
 import MobileTabShell from "@src/shells/mobile"
 

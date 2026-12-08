@@ -1,14 +1,8 @@
 import { useEffect, useState } from "react"
 import config from "@src/config"
+import { canUseMatchMedia, readPreferDesktop } from "./helpers.ts"
 
-function readPreferDesktop(mediaQuery: string): boolean {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function")
-        return false
-
-    return window.matchMedia(mediaQuery).matches
-}
-
-export function usePreferDesktopShell(
+function usePreferDesktopShell(
     mediaQuery: string = config.breakpoints.shellDesktopMediaQuery,
 ): boolean {
     const [preferDesktop, setPreferDesktop] = useState(() =>
@@ -16,7 +10,7 @@ export function usePreferDesktopShell(
     )
 
     useEffect(() => {
-        if (typeof window === "undefined" || typeof window.matchMedia !== "function")
+        if (!canUseMatchMedia())
             return
 
         const media = window.matchMedia(mediaQuery)
@@ -34,3 +28,5 @@ export function usePreferDesktopShell(
 
     return preferDesktop
 }
+
+export default usePreferDesktopShell

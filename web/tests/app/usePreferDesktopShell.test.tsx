@@ -1,5 +1,9 @@
 import { act, renderHook } from "@testing-library/react"
-import { usePreferDesktopShell } from "@src/app/hooks/usePreferDesktopShell.ts"
+import usePreferDesktopShell from "@src/app/hooks/usePreferDesktopShell"
+import {
+    canUseMatchMedia,
+    readPreferDesktop,
+} from "@src/app/hooks/usePreferDesktopShell/helpers.ts"
 import { mockMatchMedia } from "../helpers/matchMedia.ts"
 
 describe("usePreferDesktopShell", () => {
@@ -27,5 +31,31 @@ describe("usePreferDesktopShell", () => {
         const { result } = renderHook(() => usePreferDesktopShell())
 
         expect(result.current).toBe(false)
+    })
+})
+
+describe("usePreferDesktopShell helpers", () => {
+    it("reports whether matchMedia can be used", () => {
+        mockMatchMedia(true)
+        expect(canUseMatchMedia()).toBe(true)
+
+        Object.defineProperty(window, "matchMedia", {
+            configurable: true,
+            writable: true,
+            value: undefined,
+        })
+        expect(canUseMatchMedia()).toBe(false)
+    })
+
+    it("reads the current desktop preference", () => {
+        mockMatchMedia(true)
+        expect(readPreferDesktop("(min-width: 1024px)")).toBe(true)
+
+        Object.defineProperty(window, "matchMedia", {
+            configurable: true,
+            writable: true,
+            value: undefined,
+        })
+        expect(readPreferDesktop("(min-width: 1024px)")).toBe(false)
     })
 })

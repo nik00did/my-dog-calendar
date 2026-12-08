@@ -13,6 +13,9 @@ export default {
     moduleNameMapper: {
         "\\.(css)$": "<rootDir>/tests/styleMock.js",
         "^@src/config$": "<rootDir>/src/config/index.ts",
+        "^@src/shared/utils$": "<rootDir>/src/shared/utils/index.ts",
+        "^@src/app/hooks/usePreferDesktopShell$":
+            "<rootDir>/src/app/hooks/usePreferDesktopShell/index.ts",
         "^@src/(.*)\\.tsx$": "<rootDir>/src/$1.tsx",
         "^@src/(.*)\\.ts$": "<rootDir>/src/$1.ts",
         "^@src/(.*)$": "<rootDir>/src/$1/index.ts",

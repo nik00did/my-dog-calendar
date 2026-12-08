@@ -1,3 +1,4 @@
+import { joinClassNames } from "@src/shared/utils"
 import type { TextProps } from "./types.ts"
 import styles from "./Text.module.css"
 
@@ -9,15 +10,13 @@ function Text({
     children,
     className,
 }: TextProps) {
-    const classes = [
+    const classes = joinClassNames(
         styles.text,
         styles[`tone-${tone}`],
         styles[`size-${size}`],
         styles[`weight-${weight}`],
         className,
-    ]
-        .filter(Boolean)
-        .join(" ")
+    )
 
     return <Component className={classes}>{children}</Component>
 }

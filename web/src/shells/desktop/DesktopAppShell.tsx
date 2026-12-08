@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom"
 import DesktopSidebar from "@src/shared/ui/organisms/DesktopSidebar"
-import { getPrimaryNavItems } from "@src/shells/navItems.ts"
+import { getPrimaryNavItems } from "@src/shells/helpers.ts"
 import styles from "./DesktopAppShell.module.css"
 
 function DesktopAppShell() {
