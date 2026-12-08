@@ -1,10 +1,6 @@
 import Text from "@src/shared/ui/atoms/Text"
+import type { ScreenPlaceholderProps } from "./types.ts"
 import styles from "./ScreenPlaceholder.module.css"
-
-type ScreenPlaceholderProps = {
-    title: string
-    description: string
-}
 
 function ScreenPlaceholder({
     title,

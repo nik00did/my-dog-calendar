@@ -25,6 +25,7 @@ export default {
         "src/**/*.{ts,tsx}",
         "!src/main.tsx",
         "!src/vite-env.d.ts",
+        "!src/**/types.ts",
     ],
     coverageDirectory: "coverage",
     coverageProvider: "v8",

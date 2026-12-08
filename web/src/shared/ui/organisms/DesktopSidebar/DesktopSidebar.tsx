@@ -1,12 +1,7 @@
 import Text from "@src/shared/ui/atoms/Text"
-import NavItem, { type NavEntry } from "@src/shared/ui/molecules/NavItem"
+import NavItem from "@src/shared/ui/molecules/NavItem"
+import type { DesktopSidebarProps } from "./types.ts"
 import styles from "./DesktopSidebar.module.css"
-
-type DesktopSidebarProps = {
-    items: readonly NavEntry[]
-    title: string
-    subtitle?: string
-}
 
 function DesktopSidebar({
     items,

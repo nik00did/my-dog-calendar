@@ -1,12 +1,5 @@
+import type { IconName, IconProps } from "./types.ts"
 import styles from "./Icon.module.css"
-
-export type IconName = "home" | "calendar" | "dogs" | "notes"
-
-type IconProps = {
-    name: IconName
-    title?: string
-    className?: string
-}
 
 const PATHS: Record<IconName, string> = {
     home: "M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z",

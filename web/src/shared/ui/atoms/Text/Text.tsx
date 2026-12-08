@@ -1,17 +1,5 @@
-import type { ElementType, ReactNode } from "react"
+import type { TextProps } from "./types.ts"
 import styles from "./Text.module.css"
-
-export type TextTone = "default" | "muted" | "accent"
-export type TextSize = "xs" | "sm" | "md" | "lg" | "xl"
-
-type TextProps = {
-    as?: ElementType
-    tone?: TextTone
-    size?: TextSize
-    weight?: "regular" | "medium" | "semibold"
-    children: ReactNode
-    className?: string
-}
 
 function Text({
     as: Component = "span",

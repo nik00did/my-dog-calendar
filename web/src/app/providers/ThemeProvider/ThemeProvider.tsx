@@ -4,25 +4,15 @@ import {
     useEffect,
     useMemo,
     useState,
-    type ReactNode,
 } from "react"
 import {
     DEFAULT_THEME_ID,
     isThemeId,
     type ThemeId,
 } from "@src/theme/theme.ts"
-
-type ThemeContextValue = {
-    themeId: ThemeId
-    setThemeId: (themeId: ThemeId) => void
-}
+import type { ThemeContextValue, ThemeProviderProps } from "./types.ts"
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
-
-type ThemeProviderProps = {
-    children: ReactNode
-    initialThemeId?: ThemeId
-}
 
 function ThemeProvider({
     children,

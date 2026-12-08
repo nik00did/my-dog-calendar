@@ -1,9 +1,6 @@
-import NavItem, { type NavEntry } from "@src/shared/ui/molecules/NavItem"
+import NavItem from "@src/shared/ui/molecules/NavItem"
+import type { BottomTabBarProps } from "./types.ts"
 import styles from "./BottomTabBar.module.css"
-
-type BottomTabBarProps = {
-    items: readonly NavEntry[]
-}
 
 function BottomTabBar({ items }: BottomTabBarProps) {
     return (
