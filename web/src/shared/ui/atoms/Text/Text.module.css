@@ -1,0 +1,48 @@
+.text {
+    margin: 0;
+    line-height: 1.35;
+}
+
+.tone-default {
+    color: var(--color-text);
+}
+
+.tone-muted {
+    color: var(--color-muted);
+}
+
+.tone-accent {
+    color: var(--color-accent);
+}
+
+.size-xs {
+    font-size: var(--font-size-xs);
+}
+
+.size-sm {
+    font-size: var(--font-size-sm);
+}
+
+.size-md {
+    font-size: var(--font-size-md);
+}
+
+.size-lg {
+    font-size: var(--font-size-lg);
+}
+
+.size-xl {
+    font-size: var(--font-size-xl);
+}
+
+.weight-regular {
+    font-weight: var(--font-weight-regular);
+}
+
+.weight-medium {
+    font-weight: var(--font-weight-medium);
+}
+
+.weight-semibold {
+    font-weight: var(--font-weight-semibold);
+}

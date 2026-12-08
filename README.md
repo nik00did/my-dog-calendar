@@ -26,6 +26,15 @@ Pre-commit (Husky): typecheck → test → lint.
 CI (GitHub Actions on PR / `main`): typecheck → lint → test:coverage → build.  
 Pages deploy is deferred until the app is ready for real use.
 
+## App structure (web)
+
+- `shared/ui` — Atomic Design (atoms → templates)
+- `screens` — Home / Calendar / Dogs / Notes
+- `shells` — mobile tabs (&lt;1024px) / desktop sidebar (≥1024px)
+- `theme` — design tokens + `light-glass` (extensible)
+
+Default route: **Home** (`/`).
+
 ## Status
 
-**G1.3** — CI pipeline without deploy. Next: G1.4 app shell.
+**G1.4** — App shell + architecture. Next: G1.5 PWA base.

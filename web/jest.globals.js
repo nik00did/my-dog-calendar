@@ -1,3 +1,4 @@
+import { TextDecoder, TextEncoder } from "node:util"
 import {
     afterEach,
     beforeEach,
@@ -8,6 +9,8 @@ import {
 } from "@jest/globals"
 
 Object.assign(globalThis, {
+    TextEncoder,
+    TextDecoder,
     afterEach,
     beforeEach,
     describe,

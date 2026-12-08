@@ -12,9 +12,10 @@ export default {
     },
     moduleNameMapper: {
         "\\.(css)$": "<rootDir>/tests/styleMock.js",
+        "^@src/config$": "<rootDir>/src/config/index.ts",
         "^@src/(.*)\\.tsx$": "<rootDir>/src/$1.tsx",
         "^@src/(.*)\\.ts$": "<rootDir>/src/$1.ts",
-        "^@src/(.*)$": "<rootDir>/src/$1",
+        "^@src/(.*)$": "<rootDir>/src/$1/index.ts",
         "^(\\.{1,2}/.*)\\.tsx?$": "$1",
     },
     testMatch: ["<rootDir>/tests/**/*.test.{ts,tsx}"],

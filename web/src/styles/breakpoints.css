@@ -1,0 +1,15 @@
+/* Shared responsive helpers. Shell switch uses config.breakpoints.shellPx (1024). */
+
+.u-desktop-only {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .u-mobile-only {
+        display: none;
+    }
+
+    .u-desktop-only {
+        display: initial;
+    }
+}
