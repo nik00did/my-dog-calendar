@@ -14,6 +14,11 @@
     --color-control-bg: rgba(60, 60, 67, 0.1);
     --color-calendar-from: #c7d2e3;
     --color-calendar-to: #f2f8fc;
+    --surface-gradient: linear-gradient(
+        150deg,
+        var(--color-calendar-from) 0%,
+        var(--color-calendar-to) 70%
+    );
     --color-grid-line: #ffffff;
     --color-day-hover: rgba(0, 122, 255, 0.1);
     --color-day-press: rgba(0, 122, 255, 0.18);
