@@ -5,7 +5,11 @@
     padding: var(--space-4) var(--space-3) var(--space-5);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
-    background: var(--color-bg-elevated);
+    background: linear-gradient(
+        150deg,
+        var(--color-calendar-from) 0%,
+        var(--color-calendar-to) 70%
+    );
     backdrop-filter: blur(var(--glass-blur));
     -webkit-backdrop-filter: blur(var(--glass-blur));
     box-shadow: 0 12px 40px var(--color-shadow);
@@ -62,11 +66,10 @@
 }
 
 .grid {
-    gap: 1px;
     overflow: hidden;
     border: 1px solid var(--color-grid-line);
     border-radius: var(--radius-md);
-    background: var(--color-grid-line);
+    background: transparent;
 }
 
 .weeks6 {
@@ -89,11 +92,21 @@
     margin: 0;
     padding: var(--space-3) var(--space-1) var(--space-2);
     border: none;
-    background: var(--color-bg-elevated);
+    border-right: 1px solid var(--color-grid-line);
+    border-bottom: 1px solid var(--color-grid-line);
+    background: transparent;
     color: inherit;
     font: inherit;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+}
+
+.day:nth-child(7n) {
+    border-right: none;
+}
+
+.day:nth-last-child(-n + 7) {
+    border-bottom: none;
 }
 
 .day:hover {
@@ -116,7 +129,6 @@
 
 .outside {
     color: var(--color-muted);
-    opacity: 0.7;
 }
 
 .number {
