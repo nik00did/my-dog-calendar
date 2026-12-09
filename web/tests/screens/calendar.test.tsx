@@ -1,0 +1,109 @@
+import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { MemoryRouter } from "react-router-dom"
+import CalendarScreen from "@src/screens/calendar"
+import { createCalendarEvent, createMyDog } from "@src/domain"
+import { occupiedDaysFromEvents } from "@src/screens/calendar/helpers.ts"
+import { formatMonthTitle, shiftMonth } from "@src/shared/ui/organisms/MonthCalendar/helpers.ts"
+import { createLocalStorageCalendarStore } from "@src/storage"
+
+describe("occupiedDaysFromEvents", () => {
+    it("groups walk and training markers by local day", () => {
+        const noon = new Date(2025, 4, 6, 12)
+        const later = new Date(2025, 4, 6, 18)
+        const training = new Date(2025, 4, 10, 9)
+
+        const days = occupiedDaysFromEvents([
+            createCalendarEvent({ dateTime: noon.toISOString() }),
+            createCalendarEvent({
+                dateTime: later.toISOString(),
+                type: "training",
+            }),
+            createCalendarEvent({
+                dateTime: training.toISOString(),
+                type: "training",
+            }),
+        ])
+
+        expect(days).toEqual([
+            { date: "2025-05-06", kinds: ["walk", "training"] },
+            { date: "2025-05-10", kinds: ["training"] },
+        ])
+    })
+})
+
+describe("CalendarScreen", () => {
+    beforeEach(() => {
+        localStorage.clear()
+    })
+
+    it("shows the current month and moves to the next one", async () => {
+        const user = userEvent.setup()
+        const title = new Date().toLocaleDateString("en-US", {
+            month: "long",
+            year: "numeric",
+        })
+
+        render(
+            <MemoryRouter>
+                <CalendarScreen />
+            </MemoryRouter>,
+        )
+
+        expect(screen.getByRole("heading", { name: "Calendar" })).toBeInTheDocument()
+        expect(screen.getByRole("heading", { name: title })).toBeInTheDocument()
+
+        await user.click(screen.getByRole("gridcell", { current: "date" }))
+        expect(
+            screen.getByRole("gridcell", { current: "date" }),
+        ).toHaveAttribute("aria-pressed", "true")
+
+        await user.click(screen.getByRole("button", { name: "Previous month" }))
+
+        const now = new Date()
+        const previous = shiftMonth(now.getFullYear(), now.getMonth(), -1)
+
+        expect(
+            screen.getByRole("heading", {
+                name: formatMonthTitle(previous.year, previous.month),
+            }),
+        ).toBeInTheDocument()
+
+        await user.click(screen.getByRole("button", { name: "Next month" }))
+        await user.click(screen.getByRole("button", { name: "Next month" }))
+
+        const next = shiftMonth(now.getFullYear(), now.getMonth(), 1)
+
+        expect(
+            screen.getByRole("heading", { name: formatMonthTitle(next.year, next.month) }),
+        ).toBeInTheDocument()
+    })
+
+    it("reads occupancy from the calendar store", () => {
+        const store = createLocalStorageCalendarStore()
+        const dog = createMyDog({ name: "Nala" })
+        const when = new Date()
+        when.setHours(15, 0, 0, 0)
+
+        store.saveMyDog(dog)
+        store.saveEvent(
+            createCalendarEvent({
+                dateTime: when.toISOString(),
+                myDogIds: [dog.id],
+                type: "walk",
+            }),
+        )
+
+        render(
+            <MemoryRouter>
+                <CalendarScreen />
+            </MemoryRouter>,
+        )
+
+        expect(
+            screen
+                .getByRole("gridcell", { current: "date" })
+                .querySelector("[data-kind=walk]"),
+        ).toBeTruthy()
+    })
+})

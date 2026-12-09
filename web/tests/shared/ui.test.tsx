@@ -9,6 +9,7 @@ import Text from "@src/shared/ui/atoms/Text"
 import NavItem, { type NavEntry } from "@src/shared/ui/molecules/NavItem"
 import BottomTabBar from "@src/shared/ui/organisms/BottomTabBar"
 import DesktopSidebar from "@src/shared/ui/organisms/DesktopSidebar"
+import MonthCalendar from "@src/shared/ui/organisms/MonthCalendar"
 import ScreenPlaceholder from "@src/shared/ui/templates/ScreenPlaceholder"
 
 const sampleItems: readonly NavEntry[] = [
@@ -23,6 +24,7 @@ describe("shared ui", () => {
         expect(molecules.NavItem).toBe(NavItem)
         expect(organisms.BottomTabBar).toBe(BottomTabBar)
         expect(organisms.DesktopSidebar).toBe(DesktopSidebar)
+        expect(organisms.MonthCalendar).toBe(MonthCalendar)
         expect(templates.ScreenPlaceholder).toBe(ScreenPlaceholder)
     })
 

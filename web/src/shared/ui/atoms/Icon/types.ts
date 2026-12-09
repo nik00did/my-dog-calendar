@@ -1,4 +1,10 @@
-export type IconName = "home" | "calendar" | "dogs" | "notes"
+export type IconName =
+    | "home"
+    | "calendar"
+    | "dogs"
+    | "notes"
+    | "chevronLeft"
+    | "chevronRight"
 
 export type IconProps = {
     name: IconName

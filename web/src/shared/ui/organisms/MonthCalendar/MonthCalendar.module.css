@@ -1,0 +1,156 @@
+.calendar {
+    display: grid;
+    gap: var(--space-4);
+    width: 100%;
+    padding: var(--space-4) var(--space-3) var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-elevated);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    box-shadow: 0 12px 40px var(--color-shadow);
+}
+
+.header {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr 2.5rem;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.shift {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: var(--color-control-bg);
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.shift:hover,
+.shift:focus-visible {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    outline: none;
+}
+
+.shift:active {
+    background: var(--color-day-press);
+    color: var(--color-accent);
+}
+
+.title {
+    text-align: center;
+}
+
+.weekdays,
+.grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    width: 100%;
+}
+
+.weekday {
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding-bottom: var(--space-2);
+}
+
+.grid {
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--color-grid-line);
+    border-radius: var(--radius-md);
+    background: var(--color-grid-line);
+}
+
+.weeks6 {
+    gap: var(--space-3);
+    padding-bottom: var(--space-4);
+}
+
+.weeks6 .day {
+    min-height: 4.2rem;
+    padding: var(--space-2) var(--space-1);
+}
+
+.day {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.35rem;
+    width: 100%;
+    min-height: 4.75rem;
+    margin: 0;
+    padding: var(--space-3) var(--space-1) var(--space-2);
+    border: none;
+    background: var(--color-bg-elevated);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.day:hover {
+    background: var(--color-day-hover);
+}
+
+.day:active {
+    background: var(--color-day-press);
+}
+
+.day:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+    z-index: 1;
+}
+
+.selected {
+    background: var(--color-day-hover);
+}
+
+.outside {
+    color: var(--color-muted);
+    opacity: 0.7;
+}
+
+.number {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+}
+
+.today .number {
+    background: var(--color-today-bg);
+    color: var(--color-accent);
+    font-weight: var(--font-weight-semibold);
+}
+
+.markers {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.22rem;
+    min-height: 0.45rem;
+}
+
+.marker {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 999px;
+}
+
+.walk {
+    background: var(--color-event-walk);
+}
+
+.training {
+    background: var(--color-event-training);
+}

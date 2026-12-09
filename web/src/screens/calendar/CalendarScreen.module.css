@@ -1,0 +1,8 @@
+.screen {
+    display: grid;
+    gap: var(--space-5);
+    width: 100%;
+    max-width: none;
+    justify-self: stretch;
+    justify-items: stretch;
+}

@@ -7,7 +7,14 @@
     --color-muted: #6e6e73;
     --color-accent: #007aff;
     --color-accent-soft: rgba(0, 122, 255, 0.12);
+    --color-today-bg: rgba(0, 122, 255, 0.22);
+    --color-event-walk: #007aff;
+    --color-event-training: #34c759;
     --color-border: rgba(60, 60, 67, 0.12);
+    --color-control-bg: rgba(60, 60, 67, 0.1);
+    --color-grid-line: rgba(60, 60, 67, 0.16);
+    --color-day-hover: rgba(0, 122, 255, 0.1);
+    --color-day-press: rgba(0, 122, 255, 0.18);
     --color-shadow: rgba(15, 23, 42, 0.08);
     --glass-blur: 18px;
 }
