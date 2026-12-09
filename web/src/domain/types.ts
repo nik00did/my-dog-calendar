@@ -1,0 +1,43 @@
+export type SnapshotVersion = 1
+
+export type MyDog = {
+    id: string
+    name: string
+    photo?: string
+    notes?: string
+}
+
+export type DogFriend = {
+    id: string
+    name: string
+    photo?: string
+    traits: string[]
+    ratings: Record<string, number>
+    notes?: string
+}
+
+export type CalendarEventType = "walk" | "training"
+export type EventStatus = "planned" | "done"
+export type EventMood = "great" | "okay" | "tricky"
+
+export type CalendarEvent = {
+    id: string
+    type: CalendarEventType
+    dateTime: string
+    location?: string
+    myDogIds: string[]
+    dogFriendIds: string[]
+    status: EventStatus
+    notes?: string
+    takeaways?: string
+    mood?: EventMood
+    createdAt: string
+    updatedAt: string
+}
+
+export type CalendarSnapshot = {
+    version: SnapshotVersion
+    myDogs: MyDog[]
+    dogFriends: DogFriend[]
+    events: CalendarEvent[]
+}

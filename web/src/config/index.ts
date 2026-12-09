@@ -1,11 +1,12 @@
+import type { AppConfig } from "./types.ts"
 import breakpoints from "./breakpoints.ts"
 import navigation from "./navigation.ts"
+import storage from "./storage.ts"
 
-const config = {
+const config: AppConfig = {
     breakpoints,
     navigation,
-} as const
-
-export type AppConfig = typeof config
+    storage,
+}
 
 export default config

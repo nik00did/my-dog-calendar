@@ -1,8 +1,10 @@
+import type { AppBreakpoints } from "./types.ts"
+
 const shellPx = 1024
 
-const breakpoints = {
+const breakpoints: AppBreakpoints = {
     shellPx,
     shellDesktopMediaQuery: `(min-width: ${shellPx}px)`,
-} as const
+}
 
 export default breakpoints

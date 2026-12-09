@@ -16,4 +16,8 @@ describe("app config", () => {
             "(min-width: 1024px)",
         )
     })
+
+    it("exposes the local snapshot storage key", () => {
+        expect(config.storage.key).toBe("my-dog-calendar.snapshot")
+    })
 })

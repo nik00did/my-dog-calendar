@@ -1,0 +1,110 @@
+import { CALENDAR_EVENT_TYPES, DEFAULT_EVENT_TYPE, SNAPSHOT_VERSION } from "./constants.ts"
+import type {
+    CalendarEvent,
+    CalendarEventType,
+    CalendarSnapshot,
+    DogFriend,
+    EventMood,
+    EventStatus,
+    MyDog,
+} from "./types.ts"
+
+export function createId(): string {
+    return crypto.randomUUID()
+}
+
+export function emptySnapshot(): CalendarSnapshot {
+    return {
+        version: SNAPSHOT_VERSION,
+        myDogs: [],
+        dogFriends: [],
+        events: [],
+    }
+}
+
+export function isCalendarSnapshot(value: unknown): value is CalendarSnapshot {
+    if (value === null || typeof value !== "object")
+        return false
+
+    const candidate = value as Partial<CalendarSnapshot>
+
+    return (
+        candidate.version === SNAPSHOT_VERSION &&
+        Array.isArray(candidate.myDogs) &&
+        Array.isArray(candidate.dogFriends) &&
+        Array.isArray(candidate.events)
+    )
+}
+
+export function isCalendarEventType(value: string): value is CalendarEventType {
+    return (CALENDAR_EVENT_TYPES as readonly string[]).includes(value)
+}
+
+export function createMyDog(input: {
+    name: string
+    photo?: string
+    notes?: string
+}): MyDog {
+    return {
+        id: createId(),
+        name: input.name,
+        photo: input.photo,
+        notes: input.notes,
+    }
+}
+
+export function createDogFriend(input: {
+    name: string
+    photo?: string
+    traits?: string[]
+    ratings?: Record<string, number>
+    notes?: string
+}): DogFriend {
+    return {
+        id: createId(),
+        name: input.name,
+        photo: input.photo,
+        traits: input.traits ?? [],
+        ratings: input.ratings ?? {},
+        notes: input.notes,
+    }
+}
+
+export function createCalendarEvent(input: {
+    dateTime: string
+    type?: CalendarEventType
+    location?: string
+    myDogIds?: string[]
+    dogFriendIds?: string[]
+    status?: EventStatus
+    notes?: string
+    takeaways?: string
+    mood?: EventMood
+}): CalendarEvent {
+    const now = new Date().toISOString()
+
+    return {
+        id: createId(),
+        type: input.type ?? DEFAULT_EVENT_TYPE,
+        dateTime: input.dateTime,
+        location: input.location,
+        myDogIds: input.myDogIds ?? [],
+        dogFriendIds: input.dogFriendIds ?? [],
+        status: input.status ?? "planned",
+        notes: input.notes,
+        takeaways: input.takeaways,
+        mood: input.mood,
+        createdAt: now,
+        updatedAt: now,
+    }
+}
+
+export function listEventsForDog(
+    snapshot: CalendarSnapshot,
+    dogId: string,
+): CalendarEvent[] {
+    return snapshot.events.filter(
+        (event) =>
+            event.myDogIds.includes(dogId) || event.dogFriendIds.includes(dogId),
+    )
+}

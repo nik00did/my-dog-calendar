@@ -1,12 +1,12 @@
-import type { AppNavItem } from "./types.ts"
+import type { AppNavigation } from "./types.ts"
 
-const navigation = {
+const navigation: AppNavigation = {
     items: [
         { id: "home", label: "Home", path: "/", icon: "home" },
         { id: "calendar", label: "Calendar", path: "/calendar", icon: "calendar" },
         { id: "dogs", label: "Dogs", path: "/dogs", icon: "dogs" },
         { id: "notes", label: "Notes", path: "/notes", icon: "notes" },
-    ] satisfies readonly AppNavItem[],
-} as const
+    ],
+}
 
 export default navigation

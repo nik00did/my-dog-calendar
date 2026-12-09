@@ -8,3 +8,22 @@ export type AppNavItem = {
     path: string
     icon: IconName
 }
+
+export type AppBreakpoints = {
+    shellPx: number
+    shellDesktopMediaQuery: string
+}
+
+export type AppNavigation = {
+    items: readonly AppNavItem[]
+}
+
+export type AppStorage = {
+    key: string
+}
+
+export type AppConfig = {
+    breakpoints: AppBreakpoints
+    navigation: AppNavigation
+    storage: AppStorage
+}
