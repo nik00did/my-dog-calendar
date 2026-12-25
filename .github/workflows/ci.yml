@@ -38,5 +38,11 @@ jobs:
       - name: Test coverage
         run: npm run test:coverage
 
+      - name: Test API
+        run: npm run test:api
+
       - name: Build
         run: npm run build
+
+      - name: Build API
+        run: npm run build:api

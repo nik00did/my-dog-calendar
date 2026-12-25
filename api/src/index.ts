@@ -1,6 +1,9 @@
-/**
- * API workspace stub (G1.1).
- * Express + Mongo arrive in G3 — keep this package registered in the monorepo now
- * so later work does not require a structural refactor.
- */
-export const apiStubVersion = "0.1.0"
+import "dotenv/config"
+import { createApp } from "./app.js"
+
+const PORT = Number(process.env.PORT) || 3000
+const app = createApp()
+
+app.listen(PORT, (): void => {
+    console.log(`@my-dog-calendar/api listening on port ${PORT}`)
+})
