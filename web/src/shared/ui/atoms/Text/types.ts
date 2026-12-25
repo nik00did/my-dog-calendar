@@ -1,7 +1,7 @@
 import type { ElementType, ReactNode } from "react"
 
 export type TextTone = "default" | "muted" | "accent"
-export type TextSize = "xs" | "sm" | "md" | "lg" | "xl"
+export type TextSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl"
 
 export type TextProps = {
     as?: ElementType

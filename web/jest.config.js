@@ -16,6 +16,10 @@ export default {
         "^@src/domain$": "<rootDir>/src/domain/index.ts",
         "^@src/storage$": "<rootDir>/src/storage/index.ts",
         "^@src/shared/utils$": "<rootDir>/src/shared/utils/index.ts",
+        "^@src/shared/ui/atoms/Avatar$":
+            "<rootDir>/src/shared/ui/atoms/Avatar/index.ts",
+        "^@src/shared/ui/molecules/Carousel$":
+            "<rootDir>/src/shared/ui/molecules/Carousel/index.ts",
         "^@src/shared/ui/organisms/MonthCalendar$":
             "<rootDir>/src/shared/ui/organisms/MonthCalendar/index.ts",
         "^@src/app/hooks/usePreferDesktopShell$":

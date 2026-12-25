@@ -8,4 +8,7 @@ export const ICON_PATHS: Record<IconName, string> = {
     notes: "M7 4h8l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm8 0v4h4M8 12h8M8 16h6",
     chevronLeft: "M15 6 9 12l6 6",
     chevronRight: "M9 6l6 6-6 6",
+    location:
+        "M12 21s6.5-6.4 6.5-11.2A6.5 6.5 0 0 0 5.5 9.8C5.5 14.6 12 21 12 21Zm0-8.7a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6Z",
+    walk: "M14 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM8 22l2-7 3 2v5M7.5 11l3.5 2 5-2 2 6",
 }

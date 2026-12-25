@@ -4,8 +4,10 @@ import * as atoms from "@src/shared/ui/atoms/index.ts"
 import * as molecules from "@src/shared/ui/molecules/index.ts"
 import * as organisms from "@src/shared/ui/organisms/index.ts"
 import * as templates from "@src/shared/ui/templates/index.ts"
+import Avatar from "@src/shared/ui/atoms/Avatar"
 import Icon from "@src/shared/ui/atoms/Icon"
 import Text from "@src/shared/ui/atoms/Text"
+import Carousel from "@src/shared/ui/molecules/Carousel"
 import NavItem, { type NavEntry } from "@src/shared/ui/molecules/NavItem"
 import BottomTabBar from "@src/shared/ui/organisms/BottomTabBar"
 import DesktopSidebar from "@src/shared/ui/organisms/DesktopSidebar"
@@ -21,7 +23,9 @@ describe("shared ui", () => {
     it("re-exports atomic layers", () => {
         expect(atoms.Text).toBe(Text)
         expect(atoms.Icon).toBe(Icon)
+        expect(atoms.Avatar).toBe(Avatar)
         expect(molecules.NavItem).toBe(NavItem)
+        expect(molecules.Carousel).toBe(Carousel)
         expect(organisms.BottomTabBar).toBe(BottomTabBar)
         expect(organisms.DesktopSidebar).toBe(DesktopSidebar)
         expect(organisms.MonthCalendar).toBe(MonthCalendar)

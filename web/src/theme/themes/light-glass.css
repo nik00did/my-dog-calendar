@@ -6,6 +6,7 @@
     --color-text: #1d1d1f;
     --color-muted: #6e6e73;
     --color-accent: #007aff;
+    --color-on-accent: #ffffff;
     --color-accent-soft: rgba(0, 122, 255, 0.12);
     --color-today-bg: rgba(0, 122, 255, 0.22);
     --color-event-walk: #007aff;

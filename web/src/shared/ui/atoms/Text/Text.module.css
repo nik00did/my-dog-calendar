@@ -35,6 +35,10 @@
     font-size: var(--font-size-xl);
 }
 
+.size-2xl {
+    font-size: var(--font-size-2xl);
+}
+
 .weight-regular {
     font-weight: var(--font-weight-regular);
 }

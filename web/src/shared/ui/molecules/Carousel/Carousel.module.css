@@ -1,0 +1,23 @@
+.viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.viewport::-webkit-scrollbar {
+    display: none;
+}
+
+.track {
+    display: flex;
+    width: max-content;
+    gap: var(--space-5);
+}
+
+.slide {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+}
