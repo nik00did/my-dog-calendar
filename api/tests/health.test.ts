@@ -1,14 +1,24 @@
 import request from "supertest"
-import { createApp } from "../src/app.js"
+import { createTestApp } from "./helpers.js"
 
 describe("GET /health", (): void => {
-    const app = createApp()
+    const app = createTestApp()
 
     it("responds with health payload including db status", async (): Promise<void> => {
         const response = await request(app).get("/health")
 
         expect(response.status).toBe(200)
         expect(response.body).toEqual({ ok: true, db: "down" })
+    })
+
+    it("reports db up when the database is connected", async (): Promise<void> => {
+        const connected = createTestApp({
+            isDbConnected: (): boolean => true,
+        })
+        const response = await request(connected).get("/health")
+
+        expect(response.status).toBe(200)
+        expect(response.body).toEqual({ ok: true, db: "up" })
     })
 
     it("sends CORS header for local Vite origins", async (): Promise<void> => {
@@ -42,7 +52,7 @@ describe("GET /health", (): void => {
         process.env.WEB_ORIGINS = "https://example.com,https://other.test"
 
         try {
-            const allowed = await request(createApp())
+            const allowed = await request(createTestApp())
                 .get("/health")
                 .set("Origin", "https://example.com")
 
@@ -50,7 +60,7 @@ describe("GET /health", (): void => {
                 "https://example.com",
             )
 
-            const blocked = await request(createApp())
+            const blocked = await request(createTestApp())
                 .get("/health")
                 .set("Origin", "https://evil.example")
 
