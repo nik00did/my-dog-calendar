@@ -1,49 +1,66 @@
+import { nextUpcomingEvent } from "@src/domain"
 import Avatar from "@src/shared/ui/atoms/Avatar"
 import Icon from "@src/shared/ui/atoms/Icon"
 import Text from "@src/shared/ui/atoms/Text"
 import Carousel from "@src/shared/ui/molecules/Carousel"
-import { MOCK_DOG_FRIENDS, MOCK_NEXT_WALK } from "./constants.ts"
+import { createLocalStorageCalendarStore } from "@src/storage"
+import { MOCK_DOG_FRIENDS } from "./constants.ts"
+import { nextEventCard } from "./helpers.ts"
 import styles from "./HomeScreen.module.css"
 
+const store = createLocalStorageCalendarStore()
+
 function HomeScreen() {
+    const snapshot = store.load()
+    const next = nextUpcomingEvent(snapshot.events)
+    const card = next ? nextEventCard(next, snapshot) : undefined
+
     return (
         <div className={styles.screen}>
             <Text as="h1" size="xl" weight="semibold">
                 Home
             </Text>
 
-            <section className={styles.card} aria-label={MOCK_NEXT_WALK.kindLabel}>
-                <span className={styles.chip}>
-                    <Icon name="calendar" className={styles.chipIcon} />
-                    <Text size="sm" weight="medium">
-                        {MOCK_NEXT_WALK.whenLabel}
+            {card ? (
+                <section className={styles.card} aria-label={card.kindLabel}>
+                    <span className={styles.chip}>
+                        <Icon name="calendar" className={styles.chipIcon} />
+                        <Text size="sm" weight="medium">
+                            {card.whenLabel}
+                        </Text>
+                    </span>
+                    <Text
+                        as="p"
+                        size="2xl"
+                        weight="semibold"
+                        className={styles.time}
+                    >
+                        {card.time}
                     </Text>
-                </span>
-                <Text
-                    as="p"
-                    size="2xl"
-                    weight="semibold"
-                    className={styles.time}
-                >
-                    {MOCK_NEXT_WALK.time}
-                </Text>
-                <Text tone="muted">{MOCK_NEXT_WALK.kindLabel}</Text>
-                <span className={styles.location}>
-                    <Icon name="location" className={styles.chipIcon} />
-                    <Text tone="muted">{MOCK_NEXT_WALK.location}</Text>
-                </span>
-                <Text size="sm" tone="muted">
-                    {MOCK_NEXT_WALK.companions}
-                </Text>
-                <button
-                    type="button"
-                    className={styles.logWalk}
-                    onClick={() => undefined}
-                >
-                    <Icon name="walk" />
-                    Log walk
-                </button>
-            </section>
+                    <Text tone="muted">{card.kindLabel}</Text>
+                    {card.location ? (
+                        <span className={styles.location}>
+                            <Icon name="location" className={styles.chipIcon} />
+                            <Text tone="muted">{card.location}</Text>
+                        </span>
+                    ) : null}
+                    <Text size="sm" tone="muted">
+                        {card.companions}
+                    </Text>
+                    <button
+                        type="button"
+                        className={styles.logWalk}
+                        onClick={() => undefined}
+                    >
+                        <Icon name="walk" />
+                        Log walk
+                    </button>
+                </section>
+            ) : (
+                <section className={styles.card} aria-label="Next event">
+                    <Text tone="muted">No upcoming events</Text>
+                </section>
+            )}
 
             <section className={styles.friends}>
                 <div className={styles.friendsHeader}>

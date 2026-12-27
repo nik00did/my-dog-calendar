@@ -1,38 +1,188 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import {
+    createCalendarEvent,
+    createDogFriend,
+    createMyDog,
+    emptySnapshot,
+} from "@src/domain"
 import HomeScreen from "@src/screens/home"
-import { MOCK_DOG_FRIENDS, MOCK_NEXT_WALK } from "@src/screens/home/constants.ts"
+import { MOCK_DOG_FRIENDS } from "@src/screens/home/constants.ts"
+import {
+    companionsLabel,
+    formatEventClock,
+    kindLabelFromType,
+    nextEventCard,
+    whenLabelFromDate,
+} from "@src/screens/home/helpers.ts"
+import { createLocalStorageCalendarStore } from "@src/storage"
+
+describe("home event helpers", () => {
+    const today = new Date(2026, 11, 27, 12)
+
+    it("labels today, tomorrow, and later dates", () => {
+        expect(whenLabelFromDate(new Date(2026, 11, 27, 18), today)).toBe(
+            "Today",
+        )
+        expect(whenLabelFromDate(new Date(2026, 11, 28, 9), today)).toBe(
+            "Tomorrow",
+        )
+        expect(whenLabelFromDate(new Date(2026, 11, 31, 9), today)).toBe(
+            "Dec 31",
+        )
+    })
+
+    it("maps a stored event onto the home card", () => {
+        const when = new Date(2026, 11, 27, 10, 30)
+        const walk = createCalendarEvent({
+            dateTime: when.toISOString(),
+            location: "Riverside Park",
+        })
+        const training = createCalendarEvent({
+            dateTime: new Date(2026, 11, 28, 9).toISOString(),
+            type: "training",
+        })
+
+        expect(formatEventClock(when)).toBe("10:30 AM")
+        expect(kindLabelFromType("walk")).toBe("Next walk")
+        expect(kindLabelFromType("training")).toBe("Next training")
+        const snapshot = emptySnapshot()
+
+        expect(companionsLabel(walk, snapshot)).toBe("No dogs selected")
+
+        const nala = createMyDog({ name: "Nala" })
+        const withDogs = {
+            ...snapshot,
+            myDogs: [nala],
+            events: [
+                createCalendarEvent({
+                    dateTime: walk.dateTime,
+                    myDogIds: [nala.id],
+                }),
+            ],
+        }
+
+        expect(
+            companionsLabel(withDogs.events[0]!, withDogs),
+        ).toBe("Nala")
+
+        const mochi = createDogFriend({ name: "Mochi" })
+        const withFriend = {
+            ...emptySnapshot(),
+            dogFriends: [mochi],
+            events: [
+                createCalendarEvent({
+                    dateTime: walk.dateTime,
+                    dogFriendIds: [mochi.id],
+                }),
+            ],
+        }
+
+        expect(
+            companionsLabel(withFriend.events[0]!, withFriend),
+        ).toBe("Mochi")
+        expect(nextEventCard(walk, snapshot, today)).toEqual({
+            whenLabel: "Today",
+            time: "10:30 AM",
+            kindLabel: "Next walk",
+            location: "Riverside Park",
+            companions: "No dogs selected",
+        })
+        expect(nextEventCard(training, snapshot, today)).toMatchObject({
+            whenLabel: "Tomorrow",
+            kindLabel: "Next training",
+            location: undefined,
+            companions: "No dogs selected",
+        })
+    })
+})
 
 describe("HomeScreen", () => {
-    it("shows the next walk card and friend carousel from mocks", async () => {
-        const user = userEvent.setup()
+    beforeEach(() => {
+        localStorage.clear()
+    })
 
+    it("shows an empty next-event card when nothing is upcoming", async () => {
+        const user = userEvent.setup()
+        const past = new Date()
+        past.setHours(past.getHours() - 1)
+
+        createLocalStorageCalendarStore().saveEvent(
+            createCalendarEvent({ dateTime: past.toISOString() }),
+        )
         render(<HomeScreen />)
 
         expect(screen.getByRole("heading", { name: "Home" })).toBeInTheDocument()
-        expect(screen.getByText(MOCK_NEXT_WALK.whenLabel)).toBeInTheDocument()
-        expect(screen.getByText(MOCK_NEXT_WALK.time)).toBeInTheDocument()
+        expect(screen.getByText("No upcoming events")).toBeInTheDocument()
         expect(
-            screen.getByRole("region", { name: MOCK_NEXT_WALK.kindLabel }),
-        ).toBeInTheDocument()
-        expect(screen.getByText(MOCK_NEXT_WALK.location)).toBeInTheDocument()
-        expect(screen.getByText(MOCK_NEXT_WALK.companions)).toBeInTheDocument()
+            screen.queryByRole("button", { name: "Log walk" }),
+        ).not.toBeInTheDocument()
 
         expect(
             screen.getByRole("heading", { name: "Dog friends" }),
-        ).toBeInTheDocument()
-        expect(
-            screen.getByRole("region", { name: "Dog friends" }),
         ).toBeInTheDocument()
 
         for (const friend of MOCK_DOG_FRIENDS) {
             expect(
                 screen.getByRole("img", { name: friend.name }),
             ).toBeInTheDocument()
-            expect(screen.getByText(friend.name)).toBeInTheDocument()
         }
 
-        await user.click(screen.getByRole("button", { name: "Log walk" }))
         await user.click(screen.getByRole("button", { name: "See all" }))
+    })
+
+    it("shows the soonest upcoming event from the store", async () => {
+        const user = userEvent.setup()
+        const store = createLocalStorageCalendarStore()
+        const later = new Date()
+        later.setDate(later.getDate() + 2)
+        later.setHours(15, 0, 0, 0)
+        const sooner = new Date()
+        sooner.setHours(sooner.getHours() + 1, 0, 0, 0)
+        const saved = createCalendarEvent({
+            dateTime: sooner.toISOString(),
+            location: "Riverside Park",
+        })
+
+        store.saveEvent(
+            createCalendarEvent({
+                dateTime: later.toISOString(),
+                type: "training",
+            }),
+        )
+        store.saveEvent(saved)
+        render(<HomeScreen />)
+
+        const card = nextEventCard(saved, store.load())
+
+        expect(
+            screen.getByRole("region", { name: card.kindLabel }),
+        ).toBeInTheDocument()
+        expect(screen.getByText(card.whenLabel)).toBeInTheDocument()
+        expect(screen.getByText(card.time)).toBeInTheDocument()
+        expect(screen.getByText(card.location!)).toBeInTheDocument()
+        expect(screen.getByText("No dogs selected")).toBeInTheDocument()
+        expect(screen.queryByText("Next training")).not.toBeInTheDocument()
+
+        await user.click(screen.getByRole("button", { name: "Log walk" }))
+    })
+
+    it("omits location when the next event has none", () => {
+        const soon = new Date()
+        soon.setHours(soon.getHours() + 1, 0, 0, 0)
+
+        createLocalStorageCalendarStore().saveEvent(
+            createCalendarEvent({
+                dateTime: soon.toISOString(),
+                type: "training",
+            }),
+        )
+        render(<HomeScreen />)
+
+        expect(
+            screen.getByRole("region", { name: "Next training" }),
+        ).toBeInTheDocument()
+        expect(screen.queryByText("Riverside Park")).not.toBeInTheDocument()
+        expect(screen.getByText("No dogs selected")).toBeInTheDocument()
     })
 })

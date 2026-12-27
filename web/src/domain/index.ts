@@ -22,4 +22,5 @@ export {
     isCalendarEventType,
     isCalendarSnapshot,
     listEventsForDog,
+    nextUpcomingEvent,
 } from "./helpers.ts"

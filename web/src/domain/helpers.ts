@@ -108,3 +108,14 @@ export function listEventsForDog(
             event.myDogIds.includes(dogId) || event.dogFriendIds.includes(dogId),
     )
 }
+
+export function nextUpcomingEvent(
+    events: readonly CalendarEvent[],
+    now: Date = new Date(),
+): CalendarEvent | undefined {
+    const nowIso = now.toISOString()
+
+    return events
+        .filter((event) => event.dateTime >= nowIso)
+        .sort((left, right) => left.dateTime.localeCompare(right.dateTime))[0]
+}

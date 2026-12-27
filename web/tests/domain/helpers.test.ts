@@ -8,6 +8,7 @@ import {
     isCalendarEventType,
     isCalendarSnapshot,
     listEventsForDog,
+    nextUpcomingEvent,
     SNAPSHOT_VERSION,
 } from "@src/domain"
 
@@ -81,6 +82,26 @@ describe("domain helpers", () => {
         expect(listEventsForDog(snapshot, mine.id)).toHaveLength(1)
         expect(listEventsForDog(snapshot, friend.id)).toHaveLength(1)
         expect(listEventsForDog(snapshot, "missing")).toHaveLength(0)
+    })
+
+    it("picks the soonest event that is not in the past", () => {
+        const now = new Date("2026-12-27T12:00:00.000Z")
+        const past = createCalendarEvent({
+            dateTime: "2026-12-27T09:00:00.000Z",
+        })
+        const later = createCalendarEvent({
+            dateTime: "2026-12-28T18:00:00.000Z",
+            type: "training",
+        })
+        const sooner = createCalendarEvent({
+            dateTime: "2026-12-27T15:00:00.000Z",
+        })
+
+        expect(
+            nextUpcomingEvent([later, past, sooner], now)?.id,
+        ).toBe(sooner.id)
+        expect(nextUpcomingEvent([past], now)).toBeUndefined()
+        expect(nextUpcomingEvent([])).toBeUndefined()
     })
 
     it("rejects values that are not v1 snapshots", () => {
