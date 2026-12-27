@@ -9,6 +9,7 @@ function Text({
     weight = "regular",
     children,
     className,
+    id,
 }: TextProps) {
     const classes = joinClassNames(
         styles.text,
@@ -18,7 +19,11 @@ function Text({
         className,
     )
 
-    return <Component className={classes}>{children}</Component>
+    return (
+        <Component id={id} className={classes}>
+            {children}
+        </Component>
+    )
 }
 
 export default Text

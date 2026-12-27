@@ -6,3 +6,10 @@
     justify-self: stretch;
     justify-items: stretch;
 }
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}

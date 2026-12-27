@@ -1,3 +1,5 @@
 export { default as NavItem } from "@src/shared/ui/molecules/NavItem"
 export type { NavEntry } from "@src/shared/ui/molecules/NavItem"
 export { default as Carousel } from "@src/shared/ui/molecules/Carousel"
+export { default as SegmentedControl } from "@src/shared/ui/molecules/SegmentedControl"
+export type { SegmentedControlOption } from "@src/shared/ui/molecules/SegmentedControl"

@@ -1,0 +1,17 @@
+import type { CalendarEventType } from "@src/domain"
+import type { SelectOption } from "@src/shared/ui/atoms/Select"
+import type { SegmentedControlOption } from "@src/shared/ui/molecules/SegmentedControl"
+
+export const DEFAULT_EVENT_TIME = "10:00"
+
+export const EVENT_TYPE_OPTIONS: readonly SegmentedControlOption[] = [
+    { value: "walk" satisfies CalendarEventType, label: "Walk" },
+    { value: "training" satisfies CalendarEventType, label: "Training" },
+]
+
+export const MOCK_FRIEND_OPTIONS: readonly SelectOption[] = [
+    { value: "", label: "None" },
+    { value: "bella", label: "Bella" },
+    { value: "rex", label: "Rex" },
+    { value: "nala", label: "Nala" },
+]

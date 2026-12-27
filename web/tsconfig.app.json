@@ -26,8 +26,23 @@
       "@src/shared/ui/atoms/Avatar": [
         "./src/shared/ui/atoms/Avatar/index.ts"
       ],
+      "@src/shared/ui/atoms/Button": [
+        "./src/shared/ui/atoms/Button/index.ts"
+      ],
+      "@src/shared/ui/atoms/TextInput": [
+        "./src/shared/ui/atoms/TextInput/index.ts"
+      ],
+      "@src/shared/ui/atoms/TextArea": [
+        "./src/shared/ui/atoms/TextArea/index.ts"
+      ],
+      "@src/shared/ui/atoms/Select": [
+        "./src/shared/ui/atoms/Select/index.ts"
+      ],
       "@src/shared/ui/molecules/Carousel": [
         "./src/shared/ui/molecules/Carousel/index.ts"
+      ],
+      "@src/shared/ui/molecules/SegmentedControl": [
+        "./src/shared/ui/molecules/SegmentedControl/index.ts"
       ],
       "@src/shared/ui/organisms/MonthCalendar": [
         "./src/shared/ui/organisms/MonthCalendar/index.ts"

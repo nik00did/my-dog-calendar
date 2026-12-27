@@ -18,8 +18,18 @@ export default {
         "^@src/shared/utils$": "<rootDir>/src/shared/utils/index.ts",
         "^@src/shared/ui/atoms/Avatar$":
             "<rootDir>/src/shared/ui/atoms/Avatar/index.ts",
+        "^@src/shared/ui/atoms/Button$":
+            "<rootDir>/src/shared/ui/atoms/Button/index.ts",
+        "^@src/shared/ui/atoms/TextInput$":
+            "<rootDir>/src/shared/ui/atoms/TextInput/index.ts",
+        "^@src/shared/ui/atoms/TextArea$":
+            "<rootDir>/src/shared/ui/atoms/TextArea/index.ts",
+        "^@src/shared/ui/atoms/Select$":
+            "<rootDir>/src/shared/ui/atoms/Select/index.ts",
         "^@src/shared/ui/molecules/Carousel$":
             "<rootDir>/src/shared/ui/molecules/Carousel/index.ts",
+        "^@src/shared/ui/molecules/SegmentedControl$":
+            "<rootDir>/src/shared/ui/molecules/SegmentedControl/index.ts",
         "^@src/shared/ui/organisms/MonthCalendar$":
             "<rootDir>/src/shared/ui/organisms/MonthCalendar/index.ts",
         "^@src/app/hooks/usePreferDesktopShell$":

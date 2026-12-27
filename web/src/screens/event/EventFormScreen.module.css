@@ -1,0 +1,53 @@
+.screen {
+    display: grid;
+    gap: var(--space-5);
+    width: 100%;
+    justify-self: stretch;
+    justify-items: stretch;
+}
+
+.header {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr 2.5rem;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.back {
+    background: var(--color-control-bg);
+    color: var(--color-text);
+}
+
+.back:hover:not(:disabled),
+.back:focus-visible {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    box-shadow: none;
+}
+
+.title {
+    text-align: center;
+}
+
+.form {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-elevated);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    box-shadow: 0 12px 40px var(--color-shadow);
+}
+
+.when {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+}
+
+.save {
+    justify-self: center;
+    margin-top: var(--space-2);
+}

@@ -10,4 +10,5 @@ export type TextProps = {
     weight?: "regular" | "medium" | "semibold"
     children: ReactNode
     className?: string
+    id?: string
 }

@@ -5,10 +5,15 @@ import * as molecules from "@src/shared/ui/molecules/index.ts"
 import * as organisms from "@src/shared/ui/organisms/index.ts"
 import * as templates from "@src/shared/ui/templates/index.ts"
 import Avatar from "@src/shared/ui/atoms/Avatar"
+import Button from "@src/shared/ui/atoms/Button"
 import Icon from "@src/shared/ui/atoms/Icon"
+import Select from "@src/shared/ui/atoms/Select"
 import Text from "@src/shared/ui/atoms/Text"
+import TextArea from "@src/shared/ui/atoms/TextArea"
+import TextInput from "@src/shared/ui/atoms/TextInput"
 import Carousel from "@src/shared/ui/molecules/Carousel"
 import NavItem, { type NavEntry } from "@src/shared/ui/molecules/NavItem"
+import SegmentedControl from "@src/shared/ui/molecules/SegmentedControl"
 import BottomTabBar from "@src/shared/ui/organisms/BottomTabBar"
 import DesktopSidebar from "@src/shared/ui/organisms/DesktopSidebar"
 import MonthCalendar from "@src/shared/ui/organisms/MonthCalendar"
@@ -24,8 +29,13 @@ describe("shared ui", () => {
         expect(atoms.Text).toBe(Text)
         expect(atoms.Icon).toBe(Icon)
         expect(atoms.Avatar).toBe(Avatar)
+        expect(atoms.Button).toBe(Button)
+        expect(atoms.TextInput).toBe(TextInput)
+        expect(atoms.TextArea).toBe(TextArea)
+        expect(atoms.Select).toBe(Select)
         expect(molecules.NavItem).toBe(NavItem)
         expect(molecules.Carousel).toBe(Carousel)
+        expect(molecules.SegmentedControl).toBe(SegmentedControl)
         expect(organisms.BottomTabBar).toBe(BottomTabBar)
         expect(organisms.DesktopSidebar).toBe(DesktopSidebar)
         expect(organisms.MonthCalendar).toBe(MonthCalendar)

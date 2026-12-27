@@ -7,6 +7,7 @@ export type IconName =
     | "chevronRight"
     | "location"
     | "walk"
+    | "plus"
 
 export type IconProps = {
     name: IconName
