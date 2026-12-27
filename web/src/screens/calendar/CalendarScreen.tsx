@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import Button from "@src/shared/ui/atoms/Button"
 import Icon from "@src/shared/ui/atoms/Icon"
 import Text from "@src/shared/ui/atoms/Text"
 import MonthCalendar, { shiftMonth } from "@src/shared/ui/organisms/MonthCalendar"
 import { createLocalStorageCalendarStore } from "@src/storage"
-import { occupiedDaysFromEvents } from "./helpers.ts"
+import { earliestEventOnDay, occupiedDaysFromEvents } from "./helpers.ts"
 import styles from "./CalendarScreen.module.css"
 
 const store = createLocalStorageCalendarStore()
@@ -18,14 +18,17 @@ function CalendarScreen() {
         month: now.getMonth(),
     })
     const [selectedDate, setSelectedDate] = useState<string>()
-    const occupiedDays = useMemo(
-        () => occupiedDaysFromEvents(store.load().events),
-        [],
-    )
+    const occupiedDays = occupiedDaysFromEvents(store.load().events)
 
     function handleSelectDay(isoDate: string) {
         setSelectedDate(isoDate)
-        navigate(`/calendar/new?date=${isoDate}`)
+        const existing = earliestEventOnDay(store.load().events, isoDate)
+
+        navigate(
+            existing
+                ? `/calendar/${existing.id}/edit`
+                : `/calendar/new?date=${isoDate}`,
+        )
     }
 
     return (

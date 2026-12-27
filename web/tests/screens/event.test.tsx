@@ -1,14 +1,21 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
 import ThemeProvider from "@src/app/providers/ThemeProvider"
 import AppRouter from "@src/app/router"
+import { createCalendarEvent } from "@src/domain"
 import { DEFAULT_EVENT_TIME } from "@src/screens/event/constants.ts"
 import {
+    clockTimeFromDate,
+    eventDateTime,
+    formValuesFromEvent,
     isIsoDateKey,
+    optionalText,
+    parseClockTime,
     resolveEventDate,
 } from "@src/screens/event/helpers.ts"
 import { localDateKey } from "@src/shared/utils"
+import { createLocalStorageCalendarStore } from "@src/storage"
 import { mockMatchMedia } from "../helpers/matchMedia.ts"
 
 function renderApp(path: string) {
@@ -38,9 +45,66 @@ describe("event date helpers", () => {
         expect(resolveEventDate(null, today)).toBe("2026-05-06")
         expect(resolveEventDate("", today)).toBe("2026-05-06")
     })
+
+    it("parses clock times and combines them with a local date", () => {
+        expect(parseClockTime("10:30")).toEqual([10, 30])
+        expect(parseClockTime("9:05")).toEqual([9, 5])
+        expect(parseClockTime("nope")).toBeUndefined()
+        expect(parseClockTime("25:00")).toBeUndefined()
+        expect(parseClockTime("10:60")).toBeUndefined()
+
+        expect(eventDateTime("2026-05-06", "10:30")).toBe(
+            new Date(2026, 4, 6, 10, 30).toISOString(),
+        )
+        expect(eventDateTime("2026-05-06", "bad")).toBe(
+            new Date(2026, 4, 6, 10, 0).toISOString(),
+        )
+        expect(eventDateTime("nope", "08:15")).toBe(
+            eventDateTime(localDateKey(new Date()), "08:15"),
+        )
+    })
+
+    it("treats blank text as omitted", () => {
+        expect(optionalText("  Park  ")).toBe("Park")
+        expect(optionalText("   ")).toBeUndefined()
+        expect(optionalText("")).toBeUndefined()
+    })
+
+    it("maps a stored event onto form fields", () => {
+        const when = new Date(2026, 4, 6, 9, 5)
+        const withCopy = createCalendarEvent({
+            dateTime: when.toISOString(),
+            type: "training",
+            location: "Lake",
+            notes: "Ball",
+        })
+        const bare = createCalendarEvent({
+            dateTime: new Date(2026, 0, 2, 15, 0).toISOString(),
+        })
+
+        expect(clockTimeFromDate(when)).toBe("09:05")
+        expect(formValuesFromEvent(withCopy)).toEqual({
+            type: "training",
+            date: "2026-05-06",
+            time: "09:05",
+            location: "Lake",
+            notes: "Ball",
+        })
+        expect(formValuesFromEvent(bare)).toMatchObject({
+            type: "walk",
+            date: "2026-01-02",
+            time: "15:00",
+            location: "",
+            notes: "",
+        })
+    })
 })
 
 describe("EventFormScreen", () => {
+    beforeEach(() => {
+        localStorage.clear()
+    })
+
     it("opens from the calendar plus button with today's date", async () => {
         const user = userEvent.setup()
         const today = localDateKey(new Date())
@@ -59,6 +123,9 @@ describe("EventFormScreen", () => {
         expect(screen.getByLabelText("Date")).toHaveValue(today)
         expect(screen.getByLabelText("Time")).toHaveValue(DEFAULT_EVENT_TIME)
         expect(screen.getByLabelText("Friends")).toHaveValue("")
+        expect(
+            screen.queryByRole("button", { name: "Delete" }),
+        ).not.toBeInTheDocument()
     })
 
     it("fills the date from a calendar day and returns with Back", async () => {
@@ -89,31 +156,195 @@ describe("EventFormScreen", () => {
         )
     })
 
-    it("lets the fields change and keeps Save on the screen", async () => {
+    it("saves a walk to localStorage and shows occupancy on the calendar", async () => {
         const user = userEvent.setup()
 
-        renderApp("/calendar/new?date=2026-05-06")
+        renderApp("/calendar/new")
+
+        await user.selectOptions(screen.getByLabelText("Friends"), "bella")
+        await user.type(screen.getByLabelText("Location"), "Riverside Park")
+        await user.type(screen.getByLabelText("Notes"), "Bring water")
+        await user.click(screen.getByRole("button", { name: "Save" }))
+
+        expect(
+            screen.getByRole("heading", { name: "Calendar" }),
+        ).toBeInTheDocument()
+        expect(
+            screen
+                .getByRole("gridcell", { current: "date" })
+                .querySelector("[data-kind=walk]"),
+        ).toBeTruthy()
+
+        const saved = createLocalStorageCalendarStore().load().events[0]
+
+        expect(saved).toMatchObject({
+            type: "walk",
+            status: "planned",
+            location: "Riverside Park",
+            notes: "Bring water",
+            myDogIds: [],
+            dogFriendIds: [],
+        })
+    })
+
+    it("saves a training event without optional copy", async () => {
+        const user = userEvent.setup()
+
+        renderApp("/calendar/new")
 
         await user.click(screen.getByRole("radio", { name: "Training" }))
-        expect(screen.getByRole("radio", { name: "Training" })).toHaveAttribute(
+        await user.click(screen.getByRole("button", { name: "Save" }))
+
+        expect(
+            screen
+                .getByRole("gridcell", { current: "date" })
+                .querySelector("[data-kind=training]"),
+        ).toBeTruthy()
+
+        const saved = createLocalStorageCalendarStore().load().events[0]
+
+        expect(saved.type).toBe("training")
+        expect(saved.location).toBeUndefined()
+        expect(saved.notes).toBeUndefined()
+    })
+
+    it("opens edit from an occupied day and upserts the same event", async () => {
+        const user = userEvent.setup()
+        const store = createLocalStorageCalendarStore()
+        const when = new Date()
+        when.setHours(10, 0, 0, 0)
+        const saved = createCalendarEvent({
+            dateTime: when.toISOString(),
+            location: "Riverside Park",
+            notes: "Bring water",
+        })
+
+        store.saveEvent(saved)
+        renderApp("/calendar")
+
+        await user.click(screen.getByRole("gridcell", { current: "date" }))
+
+        expect(
+            screen.getByRole("heading", { name: "Edit event" }),
+        ).toBeInTheDocument()
+        expect(screen.getByLabelText("Date")).toHaveValue(localDateKey(when))
+        expect(screen.getByLabelText("Time")).toHaveValue("10:00")
+        expect(screen.getByLabelText("Location")).toHaveValue("Riverside Park")
+        expect(screen.getByLabelText("Notes")).toHaveValue("Bring water")
+        expect(screen.getByRole("radio", { name: "Walk" })).toHaveAttribute(
             "aria-checked",
             "true",
         )
 
-        await user.selectOptions(screen.getByLabelText("Friends"), "bella")
-        expect(screen.getByLabelText("Friends")).toHaveValue("bella")
-
-        await user.type(screen.getByLabelText("Location"), "Riverside Park")
-        await user.type(screen.getByLabelText("Notes"), "Bring water")
-        await user.clear(screen.getByLabelText("Time"))
-        await user.type(screen.getByLabelText("Time"), "0930")
-
-        expect(screen.getByLabelText("Location")).toHaveValue("Riverside Park")
-        expect(screen.getByLabelText("Notes")).toHaveValue("Bring water")
-
+        await user.clear(screen.getByLabelText("Location"))
+        await user.type(screen.getByLabelText("Location"), "Lake Path")
+        await user.click(screen.getByRole("radio", { name: "Training" }))
         await user.click(screen.getByRole("button", { name: "Save" }))
+
+        const updated = createLocalStorageCalendarStore().load().events
+
+        expect(updated).toHaveLength(1)
+        expect(updated[0]).toMatchObject({
+            id: saved.id,
+            type: "training",
+            location: "Lake Path",
+            notes: "Bring water",
+            createdAt: saved.createdAt,
+        })
+        expect(
+            screen
+                .getByRole("gridcell", { current: "date" })
+                .querySelector("[data-kind=training]"),
+        ).toBeTruthy()
+    })
+
+    it("opens the earliest event when a day has more than one", async () => {
+        const user = userEvent.setup()
+        const store = createLocalStorageCalendarStore()
+        const later = new Date()
+        later.setHours(15, 0, 0, 0)
+        const earlier = new Date()
+        earlier.setHours(8, 30, 0, 0)
+
+        store.saveEvent(
+            createCalendarEvent({
+                dateTime: later.toISOString(),
+                location: "Later park",
+            }),
+        )
+        store.saveEvent(
+            createCalendarEvent({
+                dateTime: earlier.toISOString(),
+                type: "training",
+                location: "Morning trail",
+            }),
+        )
+        renderApp("/calendar")
+
+        await user.click(screen.getByRole("gridcell", { current: "date" }))
+
+        expect(screen.getByLabelText("Time")).toHaveValue("08:30")
+        expect(screen.getByLabelText("Location")).toHaveValue("Morning trail")
+        expect(screen.getByRole("radio", { name: "Training" })).toHaveAttribute(
+            "aria-checked",
+            "true",
+        )
+    })
+
+    it("keeps plus as create even when today already has an event", async () => {
+        const user = userEvent.setup()
+        const store = createLocalStorageCalendarStore()
+        const when = new Date()
+        when.setHours(10, 0, 0, 0)
+
+        store.saveEvent(createCalendarEvent({ dateTime: when.toISOString() }))
+        renderApp("/calendar")
+
+        await user.click(screen.getByRole("button", { name: "Add event" }))
+
         expect(
             screen.getByRole("heading", { name: "New event" }),
         ).toBeInTheDocument()
+        expect(
+            screen.queryByRole("button", { name: "Delete" }),
+        ).not.toBeInTheDocument()
+    })
+
+    it("deletes the event from edit and returns to the calendar", async () => {
+        const user = userEvent.setup()
+        const store = createLocalStorageCalendarStore()
+        const when = new Date()
+        when.setHours(10, 0, 0, 0)
+        const saved = createCalendarEvent({ dateTime: when.toISOString() })
+
+        store.saveEvent(saved)
+        renderApp("/calendar")
+
+        await user.click(screen.getByRole("gridcell", { current: "date" }))
+        expect(
+            screen.getByRole("button", { name: "Delete" }),
+        ).toBeInTheDocument()
+
+        await user.click(screen.getByRole("button", { name: "Delete" }))
+
+        expect(
+            screen.getByRole("heading", { name: "Calendar" }),
+        ).toBeInTheDocument()
+        expect(createLocalStorageCalendarStore().load().events).toEqual([])
+        expect(
+            screen
+                .getByRole("gridcell", { current: "date" })
+                .querySelector("[data-kind=walk]"),
+        ).toBeNull()
+    })
+
+    it("returns to the calendar when the event id is missing", async () => {
+        renderApp("/calendar/missing-id/edit")
+
+        await waitFor(() => {
+            expect(
+                screen.getByRole("heading", { name: "Calendar" }),
+            ).toBeInTheDocument()
+        })
     })
 })

@@ -66,7 +66,7 @@ Skeleton like Iron Man 2.0: workspaces, quality from day one, empty app shell.
 | **1.5** | _Skipped._ PWA base moved to **G4** — needs a hosted HTTPS app (iPhone Add to Home Screen). Desktop Chrome install is not a useful proxy. |
 | **1.6 Data contracts** ✅ | Domain types + thin **`localStorage`** adapter (one JSON document + version). Offline is a **backup path**: write a walk note without network, then push to Mongo when online — not a full multi-device/conflict product. At most ~two phones, not simultaneous. No RxDB / IndexedDB / TanStack Query / Redux in this slice (RxDB only if usage later outgrows localStorage). Entities: **`myDogs`** (always a list — owner has **several** dogs; never a singleton) · **`dogFriends`** (many) · **`events`** (`CalendarEvent`, not `Walk` / not DOM `Event`). `CalendarEvent.type`: `"walk"` \| `"training"` (extensible; default `"walk"`). Fields: id, dateTime (ISO), optional location, **`myDogIds[]`** + **`dogFriendIds[]`**, status planned/done, notes, takeaways, optional mood great/okay/tricky, createdAt/updatedAt. Notes live on the event; profiles aggregate events that include that dog. Same store interface later for the API client. |
 
-**Suggested start order:** 1.1 → 1.2 → 1.3 → 1.4 → **1.6** → G2 → G3 (API + Mongo) → G4 (PWA once the app is on HTTPS).
+**Suggested start order:** 1.1 → 1.2 → 1.3 → 1.4 → **1.6** → 2.1 → **2.2 persist** → **3.3a → 3.3b → 3.3c** (3.3d can run with 3.3c) → 2.2b / 2.3 data / 2.4 → 3.4 → G4 (PWA once the app is on HTTPS).
 
 ### G2 — Core product (local-first UX)
 
@@ -78,8 +78,9 @@ Calendar visual polish (cells, gradient, tab bar) stays in 2.1 — do not reopen
 | Slice | What |
 | --- | --- |
 | **2.1 Calendar UI** ✅ | Month grid first (mockup A, minus Week/Month toggle and dog chips): prev/next, month title, today highlight, occupancy dots (`walk` blue / `training` green). Reads the store (empty is fine). Full-width, responsive. |
-| **2.2 Event CRUD** | Create/edit `CalendarEvent` (default `type: "walk"`): datetime, participants, location, status — so the calendar can fill. |
-| **2.3 Home** | Pack hub; UI decided with feedback (next event / friends when there is data). Not a Today tab. |
+| **2.2 Event create (local)** ✅ | Create-form UI (`/calendar/new`, plus / day click). Save writes `createCalendarEvent` → `store.saveEvent`. Date+time → `dateTime` (local ISO). Default `type: "walk"`, `status: "planned"`. Location/notes from the form. Mock friends are not written to `dogFriendIds` (2.4). After Save → `/calendar`; occupancy from a live snapshot. Store stays **sync**. |
+| **2.2b Event edit** ✅ | Same screen, `/calendar/:eventId/edit`. Occupied day → earliest event on that day; plus / empty day stay create. Prefill from `store.load().events` by id. Missing id → back to calendar. Upsert via `saveEvent`. Edit: Delete (left) removes the event then returns to calendar; Save stays on the right. Create has no Delete. |
+| **2.3 Home** | Pack hub; next event / friends when there is data. Not a Today tab. Screen UI is stubbed on mocks; wire to the store after 2.2 persist. |
 | **2.4 Dogs / Pack** | **My dogs** (plural) + friends list; create/edit; friend profile (traits, ratings). |
 | **2.5 Event log + Notes** | Post-event form (notes, takeaways, mood — walk-first); journal / history from profiles. |
 | **2.6 Desktop layout** | Secondary: sidebar/split (mockup F), last; do not block mobile. |
@@ -94,7 +95,10 @@ Stub `api/` → a real backend. Frontend stays on **localStorage** until the cli
 | --- | --- |
 | **3.1 Base backend** ✅ | Lift the stub into a real Express app: health, env, CORS, `dev`/`typecheck`/`test` scripts, CI for `api`. No Atlas yet. |
 | **3.2 Express + Mongo** ✅ | Playbook path: in-memory → Mongo → CORS → Render + Atlas. |
-| **3.3 API client seam** | Express talks to Mongo; browser never talks to Atlas. Domain stays in **localStorage**; when online, push/pull through the same store interface (`VITE_API_URL`). **TanStack Query** only for non-domain HTTP (session, health, etc.) — not a second cache of dogs/events. |
+| **3.3a Async store port** | `CalendarStore` methods return `Promise`. localStorage adapter wraps sync in `Promise.resolve`. One app-level store; screens do not construct the adapter themselves. |
+| **3.3b Snapshot HTTP** | `config.api.url` from `VITE_API_URL`. GET/PUT `/snapshot` through the same store interface. UI reads **localStorage** only. Online: GET hydrates local; Save writes local then PUTs the whole document. Offline: local only. Browser never talks to Atlas. |
+| **3.3c Loading UI** | Spinner atom. Calendar shows loading while the snapshot hydrates; create form shows saving. Empty occupancy until load resolves. |
+| **3.3d Health (Query)** | **TanStack Query** only for non-domain HTTP (`GET /health`, session, etc.) — not a second cache of dogs/events. Can run with 3.3c. |
 | **3.4 Sync / auth minimal** | Simple last-write-wins when asked; not simultaneous editing. No social network. RxDB/IndexedDB only if localStorage later proves too small (photos, many devices). |
 
 ### G4 — PWA

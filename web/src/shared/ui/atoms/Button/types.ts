@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 
-export type ButtonVariant = "primary" | "icon"
+export type ButtonVariant = "primary" | "ghost" | "icon"
 
 export type ButtonProps = {
     variant?: ButtonVariant

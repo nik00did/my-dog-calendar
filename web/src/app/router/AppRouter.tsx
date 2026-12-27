@@ -13,6 +13,10 @@ function AppRouter() {
                 <Route index element={<HomeScreen />} />
                 <Route path="calendar" element={<CalendarScreen />} />
                 <Route path="calendar/new" element={<EventFormScreen />} />
+                <Route
+                    path="calendar/:eventId/edit"
+                    element={<EventFormScreen />}
+                />
                 <Route path="dogs" element={<DogsScreen />} />
                 <Route path="notes" element={<NotesScreen />} />
                 <Route path="*" element={<Navigate to="/" replace />} />

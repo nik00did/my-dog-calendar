@@ -12,11 +12,15 @@ describe("Button", () => {
         const user = userEvent.setup()
         const onSave = jest.fn()
         const onAdd = jest.fn()
+        const onDelete = jest.fn()
 
         render(
             <>
                 <Button onClick={onSave} className="save-btn">
                     Save
+                </Button>
+                <Button variant="ghost" onClick={onDelete}>
+                    Delete
                 </Button>
                 <Button
                     variant="icon"
@@ -35,6 +39,9 @@ describe("Button", () => {
         expect(screen.getByRole("button", { name: "Save" })).toHaveClass(
             "save-btn",
         )
+
+        await user.click(screen.getByRole("button", { name: "Delete" }))
+        expect(onDelete).toHaveBeenCalledTimes(1)
 
         expect(screen.getByRole("button", { name: "Add event" })).toBeDisabled()
         await user.click(screen.getByRole("button", { name: "Add event" }))

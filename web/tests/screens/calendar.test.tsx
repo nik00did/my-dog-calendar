@@ -3,7 +3,10 @@ import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
 import CalendarScreen from "@src/screens/calendar"
 import { createCalendarEvent, createMyDog } from "@src/domain"
-import { occupiedDaysFromEvents } from "@src/screens/calendar/helpers.ts"
+import {
+    earliestEventOnDay,
+    occupiedDaysFromEvents,
+} from "@src/screens/calendar/helpers.ts"
 import { formatMonthTitle, shiftMonth } from "@src/shared/ui/organisms/MonthCalendar/helpers.ts"
 import { createLocalStorageCalendarStore } from "@src/storage"
 
@@ -29,6 +32,26 @@ describe("occupiedDaysFromEvents", () => {
             { date: "2025-05-06", kinds: ["walk", "training"] },
             { date: "2025-05-10", kinds: ["training"] },
         ])
+    })
+})
+
+describe("earliestEventOnDay", () => {
+    it("returns the earliest event on that local day", () => {
+        const later = createCalendarEvent({
+            dateTime: new Date(2026, 4, 6, 15).toISOString(),
+        })
+        const earlier = createCalendarEvent({
+            dateTime: new Date(2026, 4, 6, 9).toISOString(),
+            type: "training",
+        })
+        const otherDay = createCalendarEvent({
+            dateTime: new Date(2026, 4, 7, 9).toISOString(),
+        })
+
+        expect(
+            earliestEventOnDay([later, earlier, otherDay], "2026-05-06")?.id,
+        ).toBe(earlier.id)
+        expect(earliestEventOnDay([later, earlier], "2026-05-08")).toBeUndefined()
     })
 })
 

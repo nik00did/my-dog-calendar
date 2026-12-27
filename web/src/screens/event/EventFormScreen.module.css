@@ -47,7 +47,19 @@
     gap: var(--space-3);
 }
 
-.save {
-    justify-self: center;
+.actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-3);
     margin-top: var(--space-2);
+    align-items: center;
+}
+
+.delete {
+    justify-self: start;
+}
+
+.save {
+    justify-self: end;
+    grid-column: 2;
 }

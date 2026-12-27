@@ -22,3 +22,12 @@ export function occupiedDaysFromEvents(
         kinds: CALENDAR_EVENT_TYPES.filter((kind) => kinds.has(kind)),
     }))
 }
+
+export function earliestEventOnDay(
+    events: readonly CalendarEvent[],
+    isoDate: string,
+): CalendarEvent | undefined {
+    return events
+        .filter((event) => localDateKey(new Date(event.dateTime)) === isoDate)
+        .sort((left, right) => left.dateTime.localeCompare(right.dateTime))[0]
+}

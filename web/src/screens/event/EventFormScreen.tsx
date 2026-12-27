@@ -1,6 +1,11 @@
-import { useState, type FormEvent } from "react"
-import { useNavigate, useSearchParams } from "react-router-dom"
-import { DEFAULT_EVENT_TYPE, type CalendarEventType } from "@src/domain"
+import { useEffect, useState, type FormEvent } from "react"
+import { useNavigate, useParams, useSearchParams } from "react-router-dom"
+import {
+    createCalendarEvent,
+    DEFAULT_EVENT_TYPE,
+    type CalendarEvent,
+    type CalendarEventType,
+} from "@src/domain"
 import Button from "@src/shared/ui/atoms/Button"
 import Icon from "@src/shared/ui/atoms/Icon"
 import Select from "@src/shared/ui/atoms/Select"
@@ -8,30 +13,91 @@ import Text from "@src/shared/ui/atoms/Text"
 import TextArea from "@src/shared/ui/atoms/TextArea"
 import TextInput from "@src/shared/ui/atoms/TextInput"
 import SegmentedControl from "@src/shared/ui/molecules/SegmentedControl"
+import { createLocalStorageCalendarStore } from "@src/storage"
 import {
     DEFAULT_EVENT_TIME,
     EVENT_TYPE_OPTIONS,
     MOCK_FRIEND_OPTIONS,
 } from "./constants.ts"
-import { resolveEventDate } from "./helpers.ts"
+import {
+    eventDateTime,
+    formValuesFromEvent,
+    optionalText,
+    resolveEventDate,
+} from "./helpers.ts"
 import styles from "./EventFormScreen.module.css"
+
+const store = createLocalStorageCalendarStore()
+
+function loadExistingEvent(eventId: string | undefined): CalendarEvent | undefined {
+    if (!eventId)
+        return undefined
+
+    return store.load().events.find((event) => event.id === eventId)
+}
+
+function initialFormValues(
+    existing: CalendarEvent | undefined,
+    dateParam: string | null,
+) {
+    if (existing)
+        return formValuesFromEvent(existing)
+
+    return {
+        type: DEFAULT_EVENT_TYPE,
+        date: resolveEventDate(dateParam, new Date()),
+        time: DEFAULT_EVENT_TIME,
+        location: "",
+        notes: "",
+    }
+}
 
 function EventFormScreen() {
     const navigate = useNavigate()
+    const { eventId } = useParams()
     const [searchParams] = useSearchParams()
-    const [eventType, setEventType] =
-        useState<CalendarEventType>(DEFAULT_EVENT_TYPE)
-    const [date, setDate] = useState(() =>
-        resolveEventDate(searchParams.get("date"), new Date()),
-    )
-    const [time, setTime] = useState(DEFAULT_EVENT_TIME)
+    const existing = loadExistingEvent(eventId)
+    const initial = initialFormValues(existing, searchParams.get("date"))
+    const [eventType, setEventType] = useState<CalendarEventType>(initial.type)
+    const [date, setDate] = useState(initial.date)
+    const [time, setTime] = useState(initial.time)
     const [friendId, setFriendId] = useState("")
-    const [location, setLocation] = useState("")
-    const [notes, setNotes] = useState("")
+    const [location, setLocation] = useState(initial.location)
+    const [notes, setNotes] = useState(initial.notes)
+
+    useEffect(() => {
+        if (eventId && !existing)
+            navigate("/calendar", { replace: true })
+    }, [eventId, existing, navigate])
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
+        const next = {
+            dateTime: eventDateTime(date, time),
+            type: eventType,
+            location: optionalText(location),
+            notes: optionalText(notes),
+        }
+
+        if (existing) {
+            store.saveEvent({
+                ...existing,
+                ...next,
+                updatedAt: new Date().toISOString(),
+            })
+        } else
+            store.saveEvent(createCalendarEvent(next))
+
+        navigate("/calendar")
     }
+
+    function handleDelete(id: string) {
+        store.removeEvent(id)
+        navigate("/calendar")
+    }
+
+    if (eventId && !existing)
+        return null
 
     return (
         <div className={styles.screen}>
@@ -50,7 +116,7 @@ function EventFormScreen() {
                     weight="semibold"
                     className={styles.title}
                 >
-                    New event
+                    {existing ? "Edit event" : "New event"}
                 </Text>
             </header>
 
@@ -99,9 +165,21 @@ function EventFormScreen() {
                     value={notes}
                     onChange={setNotes}
                 />
-                <Button type="submit" className={styles.save}>
-                    Save
-                </Button>
+                <div className={styles.actions}>
+                    {existing ? (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            className={styles.delete}
+                            onClick={() => handleDelete(existing.id)}
+                        >
+                            Delete
+                        </Button>
+                    ) : null}
+                    <Button type="submit" className={styles.save}>
+                        Save
+                    </Button>
+                </div>
             </form>
         </div>
     )
