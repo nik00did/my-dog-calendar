@@ -80,12 +80,14 @@ function MonthCalendar({
                             key={cell.isoDate}
                             type="button"
                             role="gridcell"
+                            disabled={cell.isPast}
                             aria-current={cell.isToday ? "date" : undefined}
                             aria-pressed={selectedDate === cell.isoDate}
                             className={joinClassNames(
                                 styles.day,
                                 cell.inCurrentMonth ? null : styles.outside,
                                 cell.isToday ? styles.today : null,
+                                cell.isPast ? styles.past : null,
                                 selectedDate === cell.isoDate
                                     ? styles.selected
                                     : null,

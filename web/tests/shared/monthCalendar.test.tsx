@@ -16,13 +16,19 @@ describe("MonthCalendar helpers", () => {
         expect(cells[0]).toMatchObject({
             isoDate: "2025-04-27",
             inCurrentMonth: false,
+            isPast: true,
         })
         expect(cells[4]).toMatchObject({
             isoDate: "2025-05-01",
             inCurrentMonth: true,
+            isPast: true,
         })
-        expect(cells.find((cell) => cell.isoDate === "2025-05-14")?.isToday).toBe(
-            true,
+        expect(cells.find((cell) => cell.isoDate === "2025-05-14")).toMatchObject({
+            isToday: true,
+            isPast: false,
+        })
+        expect(cells.find((cell) => cell.isoDate === "2025-05-15")?.isPast).toBe(
+            false,
         )
     })
 
@@ -123,5 +129,33 @@ describe("MonthCalendar", () => {
         expect(
             screen.getByRole("gridcell", { current: "date" }),
         ).toHaveAttribute("aria-pressed", "true")
+    })
+
+    it("does not select days before today", async () => {
+        const user = userEvent.setup()
+        const onSelectDay = jest.fn()
+
+        render(
+            <MonthCalendar
+                year={2025}
+                month={4}
+                today={new Date(2025, 4, 14)}
+                onPrevMonth={() => {}}
+                onNextMonth={() => {}}
+                onSelectDay={onSelectDay}
+            />,
+        )
+
+        const past = screen.getByText("6").closest("button")
+        const upcoming = screen.getByText("15").closest("button")
+
+        expect(past).toBeDisabled()
+        expect(upcoming).toBeEnabled()
+
+        await user.click(past!)
+        expect(onSelectDay).not.toHaveBeenCalled()
+
+        await user.click(upcoming!)
+        expect(onSelectDay).toHaveBeenCalledWith("2025-05-15")
     })
 })
