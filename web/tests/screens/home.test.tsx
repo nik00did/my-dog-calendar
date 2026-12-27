@@ -1,12 +1,14 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { MemoryRouter } from "react-router-dom"
+import ThemeProvider from "@src/app/providers/ThemeProvider"
+import AppRouter from "@src/app/router"
 import {
     createCalendarEvent,
     createDogFriend,
     createMyDog,
     emptySnapshot,
 } from "@src/domain"
-import HomeScreen from "@src/screens/home"
 import { MOCK_DOG_FRIENDS } from "@src/screens/home/constants.ts"
 import {
     companionsLabel,
@@ -16,6 +18,19 @@ import {
     whenLabelFromDate,
 } from "@src/screens/home/helpers.ts"
 import { createLocalStorageCalendarStore } from "@src/storage"
+import { mockMatchMedia } from "../helpers/matchMedia.ts"
+
+function renderHome() {
+    mockMatchMedia(false)
+
+    return render(
+        <ThemeProvider>
+            <MemoryRouter initialEntries={["/"]}>
+                <AppRouter />
+            </MemoryRouter>
+        </ThemeProvider>,
+    )
+}
 
 describe("home event helpers", () => {
     const today = new Date(2026, 11, 27, 12)
@@ -110,12 +125,12 @@ describe("HomeScreen", () => {
         createLocalStorageCalendarStore().saveEvent(
             createCalendarEvent({ dateTime: past.toISOString() }),
         )
-        render(<HomeScreen />)
+        renderHome()
 
         expect(screen.getByRole("heading", { name: "Home" })).toBeInTheDocument()
         expect(screen.getByText("No upcoming events")).toBeInTheDocument()
         expect(
-            screen.queryByRole("button", { name: "Log walk" }),
+            screen.queryByRole("button", { name: "Edit event" }),
         ).not.toBeInTheDocument()
 
         expect(
@@ -151,7 +166,7 @@ describe("HomeScreen", () => {
             }),
         )
         store.saveEvent(saved)
-        render(<HomeScreen />)
+        renderHome()
 
         const card = nextEventCard(saved, store.load())
 
@@ -164,7 +179,12 @@ describe("HomeScreen", () => {
         expect(screen.getByText("No dogs selected")).toBeInTheDocument()
         expect(screen.queryByText("Next training")).not.toBeInTheDocument()
 
-        await user.click(screen.getByRole("button", { name: "Log walk" }))
+        await user.click(screen.getByRole("button", { name: "Edit event" }))
+
+        expect(
+            screen.getByRole("heading", { name: "Edit event" }),
+        ).toBeInTheDocument()
+        expect(screen.getByLabelText("Location")).toHaveValue("Riverside Park")
     })
 
     it("omits location when the next event has none", () => {
@@ -177,7 +197,7 @@ describe("HomeScreen", () => {
                 type: "training",
             }),
         )
-        render(<HomeScreen />)
+        renderHome()
 
         expect(
             screen.getByRole("region", { name: "Next training" }),

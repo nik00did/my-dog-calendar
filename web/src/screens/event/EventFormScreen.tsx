@@ -106,7 +106,7 @@ function EventFormScreen() {
                     variant="icon"
                     className={styles.back}
                     aria-label="Back"
-                    onClick={() => navigate("/calendar")}
+                    onClick={() => navigate("/calendar")} // TODO handle back button back to history, not navigate to calendar
                 >
                     <Icon name="chevronLeft" />
                 </Button>

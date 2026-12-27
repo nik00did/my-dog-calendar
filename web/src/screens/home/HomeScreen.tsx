@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom"
 import { nextUpcomingEvent } from "@src/domain"
 import Avatar from "@src/shared/ui/atoms/Avatar"
 import Icon from "@src/shared/ui/atoms/Icon"
@@ -11,6 +12,7 @@ import styles from "./HomeScreen.module.css"
 const store = createLocalStorageCalendarStore()
 
 function HomeScreen() {
+    const navigate = useNavigate()
     const snapshot = store.load()
     const next = nextUpcomingEvent(snapshot.events)
     const card = next ? nextEventCard(next, snapshot) : undefined
@@ -49,11 +51,12 @@ function HomeScreen() {
                     </Text>
                     <button
                         type="button"
-                        className={styles.logWalk}
-                        onClick={() => undefined}
+                        className={styles.editEvent}
+                        onClick={() =>
+                            navigate(`/calendar/${next!.id}/edit`)
+                        }
                     >
-                        <Icon name="walk" />
-                        Log walk
+                        Edit event
                     </button>
                 </section>
             ) : (
