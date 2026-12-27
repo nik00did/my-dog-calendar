@@ -5,7 +5,7 @@ import Icon from "@src/shared/ui/atoms/Icon"
 import Text from "@src/shared/ui/atoms/Text"
 import MonthCalendar, { shiftMonth } from "@src/shared/ui/organisms/MonthCalendar"
 import { createLocalStorageCalendarStore } from "@src/storage"
-import { earliestEventOnDay, occupiedDaysFromEvents } from "./helpers.ts"
+import { occupiedDaysFromEvents } from "./helpers.ts"
 import styles from "./CalendarScreen.module.css"
 
 const store = createLocalStorageCalendarStore()
@@ -22,13 +22,7 @@ function CalendarScreen() {
 
     function handleSelectDay(isoDate: string) {
         setSelectedDate(isoDate)
-        const existing = earliestEventOnDay(store.load().events, isoDate)
-
-        navigate(
-            existing
-                ? `/calendar/${existing.id}/edit`
-                : `/calendar/new?date=${isoDate}`,
-        )
+        navigate(`/calendar/day/${isoDate}`)
     }
 
     return (

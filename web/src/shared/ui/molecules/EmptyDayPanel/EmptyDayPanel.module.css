@@ -1,0 +1,25 @@
+.panel {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+}
+
+.inner {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
+    width: 100%;
+    max-width: 18rem;
+    padding: var(--space-6);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-elevated);
+}
+
+.icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--color-muted);
+}

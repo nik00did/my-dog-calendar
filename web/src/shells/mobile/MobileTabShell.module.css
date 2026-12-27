@@ -1,14 +1,18 @@
 .shell {
-    min-height: 100vh;
-    min-height: 100dvh;
     display: flex;
     flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
 }
 
 .main {
     flex: 1;
-    display: grid;
-    align-content: start;
-    justify-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+    overflow-y: auto;
     padding: var(--space-6) var(--space-4) var(--space-4);
 }

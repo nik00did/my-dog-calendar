@@ -131,7 +131,7 @@ describe("MonthCalendar", () => {
         ).toHaveAttribute("aria-pressed", "true")
     })
 
-    it("does not select days before today", async () => {
+    it("selects past days for day preview", async () => {
         const user = userEvent.setup()
         const onSelectDay = jest.fn()
 
@@ -149,11 +149,11 @@ describe("MonthCalendar", () => {
         const past = screen.getByText("6").closest("button")
         const upcoming = screen.getByText("15").closest("button")
 
-        expect(past).toBeDisabled()
+        expect(past).toBeEnabled()
         expect(upcoming).toBeEnabled()
 
         await user.click(past!)
-        expect(onSelectDay).not.toHaveBeenCalled()
+        expect(onSelectDay).toHaveBeenCalledWith("2025-05-06")
 
         await user.click(upcoming!)
         expect(onSelectDay).toHaveBeenCalledWith("2025-05-15")

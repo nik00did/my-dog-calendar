@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom"
 import CalendarScreen from "@src/screens/calendar"
 import DogsScreen from "@src/screens/dogs"
+import DayPreviewScreen from "@src/screens/dayPreview"
 import EventFormScreen from "@src/screens/event"
 import HomeScreen from "@src/screens/home"
 import NotesScreen from "@src/screens/notes"
@@ -12,6 +13,7 @@ function AppRouter() {
             <Route element={<ShellSwitcher />}>
                 <Route index element={<HomeScreen />} />
                 <Route path="calendar" element={<CalendarScreen />} />
+                <Route path="calendar/day/:date" element={<DayPreviewScreen />} />
                 <Route path="calendar/new" element={<EventFormScreen />} />
                 <Route
                     path="calendar/:eventId/edit"

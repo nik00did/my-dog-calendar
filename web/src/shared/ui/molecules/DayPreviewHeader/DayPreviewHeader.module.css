@@ -1,0 +1,46 @@
+.header {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto;
+    align-items: center;
+    gap: var(--space-2);
+    flex-shrink: 0;
+}
+
+.title {
+    text-align: center;
+    min-width: 0;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.iconButton {
+    background: var(--color-control-bg);
+    color: var(--color-text);
+}
+
+.iconButton:hover:not(:disabled),
+.iconButton:focus-visible {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    box-shadow: none;
+}
+
+.add {
+    background: var(--color-accent);
+    color: var(--color-accent-contrast, #fff);
+}
+
+.add:hover:not(:disabled),
+.add:focus-visible {
+    background: var(--color-accent);
+    color: var(--color-accent-contrast, #fff);
+    filter: brightness(1.05);
+}
+
+.iconSpacer {
+    width: 2.5rem;
+}

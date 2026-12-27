@@ -1,0 +1,50 @@
+.card {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-elevated);
+    box-shadow: 0 8px 24px var(--color-shadow);
+    border-left-width: 4px;
+}
+
+.walk {
+    border-left-color: var(--color-event-walk);
+}
+
+.training {
+    border-left-color: var(--color-event-training);
+}
+
+.main {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    gap: var(--space-3);
+    align-items: start;
+}
+
+.time {
+    font-variant-numeric: tabular-nums;
+}
+
+.body {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+}
+
+.edit {
+    color: var(--color-accent);
+}
+
+.delete {
+    color: #ff3b30;
+    background: color-mix(in srgb, #ff3b30 12%, transparent);
+}

@@ -1,0 +1,31 @@
+import type { CalendarEvent } from "@src/domain"
+
+function clockTimeFromDate(date: Date): string {
+    const hours = String(date.getHours()).padStart(2, "0")
+    const minutes = String(date.getMinutes()).padStart(2, "0")
+
+    return `${hours}:${minutes}`
+}
+
+export function eventTypeLabel(type: CalendarEvent["type"]): string {
+    return type === "walk" ? "Walk" : "Training"
+}
+
+export function eventSubtitle(event: CalendarEvent): string | undefined {
+    if (event.type === "training" && event.notes?.trim())
+        return event.notes.trim()
+
+    return undefined
+}
+
+export function formatEventCount(count: number): string {
+    return count === 1 ? "1 event" : `${count} events`
+}
+
+export function formatHourLabel(hour: number): string {
+    return `${String(hour).padStart(2, "0")}:00`
+}
+
+export function eventClockLabel(event: CalendarEvent): string {
+    return clockTimeFromDate(new Date(event.dateTime))
+}

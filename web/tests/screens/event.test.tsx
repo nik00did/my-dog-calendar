@@ -128,15 +128,14 @@ describe("EventFormScreen", () => {
         ).not.toBeInTheDocument()
     })
 
-    it("fills the date from a calendar day and returns with Back", async () => {
+    it("opens day preview from a calendar day and returns with Back", async () => {
         const user = userEvent.setup()
-        const today = localDateKey(new Date())
 
         renderApp("/calendar")
 
         await user.click(screen.getByRole("gridcell", { current: "date" }))
 
-        expect(screen.getByLabelText("Date")).toHaveValue(today)
+        expect(screen.getByText("No events this day")).toBeInTheDocument()
 
         await user.click(screen.getByRole("button", { name: "Back" }))
         expect(
@@ -208,7 +207,7 @@ describe("EventFormScreen", () => {
         expect(saved.notes).toBeUndefined()
     })
 
-    it("opens edit from an occupied day and upserts the same event", async () => {
+    it("opens edit from day preview and upserts the same event", async () => {
         const user = userEvent.setup()
         const store = createLocalStorageCalendarStore()
         const when = new Date()
@@ -223,6 +222,7 @@ describe("EventFormScreen", () => {
         renderApp("/calendar")
 
         await user.click(screen.getByRole("gridcell", { current: "date" }))
+        await user.click(screen.getByRole("button", { name: "Edit" }))
 
         expect(
             screen.getByRole("heading", { name: "Edit event" }),
@@ -258,7 +258,7 @@ describe("EventFormScreen", () => {
         ).toBeTruthy()
     })
 
-    it("opens the earliest event when a day has more than one", async () => {
+    it("lists every event on day preview when a day has more than one", async () => {
         const user = userEvent.setup()
         const store = createLocalStorageCalendarStore()
         const later = new Date()
@@ -277,18 +277,20 @@ describe("EventFormScreen", () => {
                 dateTime: earlier.toISOString(),
                 type: "training",
                 location: "Morning trail",
+                notes: "Recall",
             }),
         )
         renderApp("/calendar")
 
         await user.click(screen.getByRole("gridcell", { current: "date" }))
 
-        expect(screen.getByLabelText("Time")).toHaveValue("08:30")
-        expect(screen.getByLabelText("Location")).toHaveValue("Morning trail")
-        expect(screen.getByRole("radio", { name: "Training" })).toHaveAttribute(
-            "aria-checked",
-            "true",
-        )
+        expect(screen.getByText("2 events")).toBeInTheDocument()
+        expect(screen.getByText("Training")).toBeInTheDocument()
+        expect(screen.getByText("Morning trail")).toBeInTheDocument()
+        expect(screen.getByText(/Later park/)).toBeInTheDocument()
+
+        await user.click(screen.getByRole("button", { name: "Show schedule" }))
+        expect(screen.getByText("Recall")).toBeInTheDocument()
     })
 
     it("keeps plus as create even when today already has an event", async () => {
@@ -318,9 +320,7 @@ describe("EventFormScreen", () => {
         const saved = createCalendarEvent({ dateTime: when.toISOString() })
 
         store.saveEvent(saved)
-        renderApp("/calendar")
-
-        await user.click(screen.getByRole("gridcell", { current: "date" }))
+        renderApp(`/calendar/${saved.id}/edit`)
         expect(
             screen.getByRole("button", { name: "Delete" }),
         ).toBeInTheDocument()

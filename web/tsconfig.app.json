@@ -44,6 +44,9 @@
       "@src/shared/ui/molecules/SegmentedControl": [
         "./src/shared/ui/molecules/SegmentedControl/index.ts"
       ],
+      "@src/shared/ui/molecules/DayListEventCard": [
+        "./src/shared/ui/molecules/DayListEventCard/index.ts"
+      ],
       "@src/shared/ui/organisms/MonthCalendar": [
         "./src/shared/ui/organisms/MonthCalendar/index.ts"
       ],

@@ -1,0 +1,23 @@
+.screen {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    align-self: stretch;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+    gap: var(--space-4);
+}
+
+.header {
+    flex: 0 0 auto;
+}
+
+.body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
