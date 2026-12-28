@@ -15,6 +15,7 @@ import {
     formatEventClock,
     kindLabelFromType,
     nextEventCard,
+    resolveLocationHref,
     whenLabelFromDate,
 } from "@src/screens/home/helpers.ts"
 import { createLocalStorageCalendarStore } from "@src/storage"
@@ -34,6 +35,15 @@ function renderHome() {
 
 describe("home event helpers", () => {
     const today = new Date(2026, 11, 27, 12)
+
+    it("builds map links from addresses and keeps absolute URLs", () => {
+        expect(resolveLocationHref("https://maps.example/park")).toBe(
+            "https://maps.example/park",
+        )
+        expect(resolveLocationHref("Riverside Park, NYC")).toBe(
+            "https://www.google.com/maps/search/?api=1&query=Riverside+Park%2C+NYC",
+        )
+    })
 
     it("labels today, tomorrow, and later dates", () => {
         expect(whenLabelFromDate(new Date(2026, 11, 27, 18), today)).toBe(
@@ -100,8 +110,19 @@ describe("home event helpers", () => {
             whenLabel: "Today",
             time: "10:30 AM",
             kindLabel: "Next walk",
-            location: "Riverside Park",
+            location: { label: "Riverside Park" },
             companions: "No dogs selected",
+        })
+
+        const walkWithLink = createCalendarEvent({
+            dateTime: walk.dateTime,
+            location: "Riverside Park",
+            locationLink: "123 Main St",
+        })
+
+        expect(nextEventCard(walkWithLink, snapshot, today).location).toEqual({
+            label: "Riverside Park",
+            href: resolveLocationHref("123 Main St"),
         })
         expect(nextEventCard(training, snapshot, today)).toMatchObject({
             whenLabel: "Tomorrow",
@@ -175,7 +196,7 @@ describe("HomeScreen", () => {
         ).toBeInTheDocument()
         expect(screen.getByText(card.whenLabel)).toBeInTheDocument()
         expect(screen.getByText(card.time)).toBeInTheDocument()
-        expect(screen.getByText(card.location!)).toBeInTheDocument()
+        expect(screen.getByText(card.location!.label)).toBeInTheDocument()
         expect(screen.getByText("No dogs selected")).toBeInTheDocument()
         expect(screen.queryByText("Next training")).not.toBeInTheDocument()
 
@@ -184,7 +205,29 @@ describe("HomeScreen", () => {
         expect(
             screen.getByRole("heading", { name: "Edit event" }),
         ).toBeInTheDocument()
-        expect(screen.getByLabelText("Location")).toHaveValue("Riverside Park")
+        expect(screen.getByLabelText("Location name")).toHaveValue(
+            "Riverside Park",
+        )
+    })
+
+    it("renders the location name as an external link when a link is saved", () => {
+        const soon = new Date()
+        soon.setHours(soon.getHours() + 1, 0, 0, 0)
+
+        createLocalStorageCalendarStore().saveEvent(
+            createCalendarEvent({
+                dateTime: soon.toISOString(),
+                location: "Riverside Park",
+                locationLink: "https://maps.example/riverside",
+            }),
+        )
+        renderHome()
+
+        const link = screen.getByRole("link", { name: "Riverside Park" })
+
+        expect(link).toHaveAttribute("href", "https://maps.example/riverside")
+        expect(link).toHaveAttribute("target", "_blank")
+        expect(link).toHaveAttribute("rel", "noopener noreferrer")
     })
 
     it("omits location when the next event has none", () => {

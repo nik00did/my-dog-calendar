@@ -1,3 +1,5 @@
+export { default as Link } from "@src/shared/ui/atoms/Link"
+export type { LinkTone } from "@src/shared/ui/atoms/Link"
 export { default as Text } from "@src/shared/ui/atoms/Text"
 export type { TextSize, TextTone } from "@src/shared/ui/atoms/Text"
 export { default as Icon } from "@src/shared/ui/atoms/Icon"

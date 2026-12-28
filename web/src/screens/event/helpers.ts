@@ -58,6 +58,7 @@ export function formValuesFromEvent(event: CalendarEvent): {
     date: string
     time: string
     location: string
+    locationLink: string
     notes: string
 } {
     const when = new Date(event.dateTime)
@@ -67,6 +68,7 @@ export function formValuesFromEvent(event: CalendarEvent): {
         date: localDateKey(when),
         time: clockTimeFromDate(when),
         location: event.location ?? "",
+        locationLink: event.locationLink ?? "",
         notes: event.notes ?? "",
     }
 }

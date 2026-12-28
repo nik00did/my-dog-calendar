@@ -76,6 +76,7 @@ describe("event date helpers", () => {
             dateTime: when.toISOString(),
             type: "training",
             location: "Lake",
+            locationLink: "https://maps.example/park",
             notes: "Ball",
         })
         const bare = createCalendarEvent({
@@ -88,6 +89,7 @@ describe("event date helpers", () => {
             date: "2026-05-06",
             time: "09:05",
             location: "Lake",
+            locationLink: "https://maps.example/park",
             notes: "Ball",
         })
         expect(formValuesFromEvent(bare)).toMatchObject({
@@ -95,6 +97,7 @@ describe("event date helpers", () => {
             date: "2026-01-02",
             time: "15:00",
             location: "",
+            locationLink: "",
             notes: "",
         })
     })
@@ -161,7 +164,7 @@ describe("EventFormScreen", () => {
         renderApp("/calendar/new")
 
         await user.selectOptions(screen.getByLabelText("Friends"), "bella")
-        await user.type(screen.getByLabelText("Location"), "Riverside Park")
+        await user.type(screen.getByLabelText("Location name"), "Riverside Park")
         await user.type(screen.getByLabelText("Notes"), "Bring water")
         await user.click(screen.getByRole("button", { name: "Save" }))
 
@@ -229,15 +232,17 @@ describe("EventFormScreen", () => {
         ).toBeInTheDocument()
         expect(screen.getByLabelText("Date")).toHaveValue(localDateKey(when))
         expect(screen.getByLabelText("Time")).toHaveValue("10:00")
-        expect(screen.getByLabelText("Location")).toHaveValue("Riverside Park")
+        expect(screen.getByLabelText("Location name")).toHaveValue(
+            "Riverside Park",
+        )
         expect(screen.getByLabelText("Notes")).toHaveValue("Bring water")
         expect(screen.getByRole("radio", { name: "Walk" })).toHaveAttribute(
             "aria-checked",
             "true",
         )
 
-        await user.clear(screen.getByLabelText("Location"))
-        await user.type(screen.getByLabelText("Location"), "Lake Path")
+        await user.clear(screen.getByLabelText("Location name"))
+        await user.type(screen.getByLabelText("Location name"), "Lake Path")
         await user.click(screen.getByRole("radio", { name: "Training" }))
         await user.click(screen.getByRole("button", { name: "Save" }))
 

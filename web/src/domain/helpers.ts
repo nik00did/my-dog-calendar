@@ -74,6 +74,7 @@ export function createCalendarEvent(input: {
     dateTime: string
     type?: CalendarEventType
     location?: string
+    locationLink?: string
     myDogIds?: string[]
     dogFriendIds?: string[]
     status?: EventStatus
@@ -88,6 +89,7 @@ export function createCalendarEvent(input: {
         type: input.type ?? DEFAULT_EVENT_TYPE,
         dateTime: input.dateTime,
         location: input.location,
+        locationLink: input.locationLink,
         myDogIds: input.myDogIds ?? [],
         dogFriendIds: input.dogFriendIds ?? [],
         status: input.status ?? "planned",

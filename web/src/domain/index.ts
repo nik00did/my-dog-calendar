@@ -11,6 +11,8 @@ export type {
 export {
     CALENDAR_EVENT_TYPES,
     DEFAULT_EVENT_TYPE,
+    GOOGLE_MAPS_API,
+    HTTP_URL_PREFIX,
     SNAPSHOT_VERSION,
 } from "./constants.ts"
 export {

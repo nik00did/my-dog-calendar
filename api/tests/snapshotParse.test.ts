@@ -44,6 +44,34 @@ describe("parseCalendarSnapshot", (): void => {
         ).toBeNull()
     })
 
+    it("accepts optional locationLink on an event", (): void => {
+        const snapshot = sampleSnapshot()
+        const walk = snapshot.events[0]
+
+        if (!walk)
+            throw new Error("sample snapshot must include an event")
+
+        expect(
+            parseCalendarSnapshot({
+                ...snapshot,
+                events: [
+                    {
+                        ...walk,
+                        locationLink: "https://maps.example/park",
+                    },
+                ],
+            }),
+        ).toEqual({
+            ...snapshot,
+            events: [
+                {
+                    ...walk,
+                    locationLink: "https://maps.example/park",
+                },
+            ],
+        })
+    })
+
     it("rejects an event with an unknown type", (): void => {
         const snapshot = sampleSnapshot()
         const walk = snapshot.events[0]

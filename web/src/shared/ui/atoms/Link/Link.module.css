@@ -1,0 +1,17 @@
+.link {
+    font-size: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.tone-muted {
+    color: var(--color-muted);
+    text-decoration-color: color-mix(in srgb, var(--color-muted) 55%, transparent);
+}
+
+.tone-muted:hover,
+.tone-muted:focus-visible {
+    color: var(--color-accent);
+    text-decoration-color: var(--color-accent);
+    outline: none;
+}

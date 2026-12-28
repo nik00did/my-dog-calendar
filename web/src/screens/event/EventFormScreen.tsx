@@ -48,6 +48,7 @@ function initialFormValues(
         date: resolveEventDate(dateParam, new Date()),
         time: DEFAULT_EVENT_TIME,
         location: "",
+        locationLink: "",
         notes: "",
     }
 }
@@ -63,6 +64,7 @@ function EventFormScreen() {
     const [time, setTime] = useState(initial.time)
     const [friendId, setFriendId] = useState("")
     const [location, setLocation] = useState(initial.location)
+    const [locationLink, setLocationLink] = useState(initial.locationLink)
     const [notes, setNotes] = useState(initial.notes)
 
     useEffect(() => {
@@ -76,6 +78,7 @@ function EventFormScreen() {
             dateTime: eventDateTime(date, time),
             type: eventType,
             location: optionalText(location),
+            locationLink: optionalText(locationLink),
             notes: optionalText(notes),
         }
 
@@ -153,11 +156,18 @@ function EventFormScreen() {
                     options={MOCK_FRIEND_OPTIONS}
                 />
                 <TextInput
-                    label="Location"
+                    label="Location name"
                     name="location"
                     value={location}
                     placeholder="Park, trail…"
                     onChange={setLocation}
+                />
+                <TextInput
+                    label="Location link"
+                    name="locationLink"
+                    value={locationLink}
+                    placeholder="Maps link or address"
+                    onChange={setLocationLink}
                 />
                 <TextArea
                     label="Notes"

@@ -27,6 +27,7 @@ export type CalendarEvent = {
     type: CalendarEventType
     dateTime: string
     location?: string
+    locationLink?: string
     myDogIds: string[]
     dogFriendIds: string[]
     status: EventStatus
@@ -204,6 +205,7 @@ function parseCalendarEvent(value: unknown): CalendarEvent | null {
 
     if (
         !isOptionalString(value.location) ||
+        !isOptionalString(value.locationLink) ||
         !isOptionalString(value.notes) ||
         !isOptionalString(value.takeaways)
     )
@@ -228,6 +230,9 @@ function parseCalendarEvent(value: unknown): CalendarEvent | null {
 
     if (typeof value.location === "string")
         event.location = value.location
+
+    if (typeof value.locationLink === "string")
+        event.locationLink = value.locationLink
 
     if (typeof value.notes === "string")
         event.notes = value.notes

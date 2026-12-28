@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom"
 import { nextUpcomingEvent } from "@src/domain"
 import Avatar from "@src/shared/ui/atoms/Avatar"
 import Icon from "@src/shared/ui/atoms/Icon"
+import Link from "@src/shared/ui/atoms/Link"
 import Text from "@src/shared/ui/atoms/Text"
 import Carousel from "@src/shared/ui/molecules/Carousel"
 import { createLocalStorageCalendarStore } from "@src/storage"
@@ -43,7 +44,13 @@ function HomeScreen() {
                     {card.location ? (
                         <span className={styles.location}>
                             <Icon name="location" className={styles.chipIcon} />
-                            <Text tone="muted">{card.location}</Text>
+                            {card.location.href ? (
+                                <Link href={card.location.href}>
+                                    {card.location.label}
+                                </Link>
+                            ) : (
+                                <Text tone="muted">{card.location.label}</Text>
+                            )}
                         </span>
                     ) : null}
                     <Text size="sm" tone="muted">

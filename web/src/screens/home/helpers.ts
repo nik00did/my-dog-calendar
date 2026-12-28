@@ -1,4 +1,9 @@
-import type { CalendarEvent, CalendarSnapshot } from "@src/domain"
+import {
+    GOOGLE_MAPS_API,
+    HTTP_URL_PREFIX,
+    type CalendarEvent,
+    type CalendarSnapshot,
+} from "@src/domain"
 import { localDateKey } from "@src/shared/utils"
 
 const EMPTY_COMPANIONS_LABEL = "No dogs selected"
@@ -59,6 +64,49 @@ export function companionsLabel(
     return names.length === 0 ? EMPTY_COMPANIONS_LABEL : names.join(" — ")
 }
 
+function googleMapsSearchHref(address: string): string {
+    const { url, queryParams } = GOOGLE_MAPS_API.search
+    const search = new URLSearchParams({
+        ...queryParams,
+        query: address,
+    })
+
+    return `${url}?${search.toString()}`
+}
+
+export function resolveLocationHref(link: string): string {
+    const trimmed = link.trim()
+
+    if (HTTP_URL_PREFIX.test(trimmed))
+        return trimmed
+
+    return googleMapsSearchHref(trimmed)
+}
+
+export type NextEventCardLocation = {
+    label: string
+    href?: string
+}
+
+function nextEventCardLocation(
+    event: CalendarEvent,
+): NextEventCardLocation | undefined {
+    const label = event.location?.trim()
+
+    if (!label)
+        return undefined
+
+    const link = event.locationLink?.trim()
+
+    if (!link)
+        return { label }
+
+    return {
+        label,
+        href: resolveLocationHref(link),
+    }
+}
+
 export function nextEventCard(
     event: CalendarEvent,
     snapshot: CalendarSnapshot,
@@ -67,7 +115,7 @@ export function nextEventCard(
     whenLabel: string
     time: string
     kindLabel: string
-    location: string | undefined
+    location: NextEventCardLocation | undefined
     companions: string
 } {
     const when = new Date(event.dateTime)
@@ -76,7 +124,7 @@ export function nextEventCard(
         whenLabel: whenLabelFromDate(when, today),
         time: formatEventClock(when),
         kindLabel: kindLabelFromType(event.type),
-        location: event.location,
+        location: nextEventCardLocation(event),
         companions: companionsLabel(event, snapshot),
     }
 }
