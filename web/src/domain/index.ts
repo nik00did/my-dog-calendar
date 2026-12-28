@@ -25,4 +25,5 @@ export {
     isCalendarSnapshot,
     listEventsForDog,
     nextUpcomingEvent,
+    resolveLocationHref,
 } from "./helpers.ts"

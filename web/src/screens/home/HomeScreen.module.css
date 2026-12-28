@@ -41,13 +41,6 @@
     line-height: 1.1;
 }
 
-.location {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    color: var(--color-muted);
-}
-
 .editEvent {
     display: inline-flex;
     align-items: center;

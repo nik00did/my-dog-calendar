@@ -1,0 +1,12 @@
+.root {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-muted);
+}
+
+.icon {
+    flex-shrink: 0;
+    width: 0.95rem;
+    height: 0.95rem;
+}

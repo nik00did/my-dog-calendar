@@ -1,5 +1,7 @@
+import { resolveLocationHref } from "@src/domain"
 import Button from "@src/shared/ui/atoms/Button"
 import Text from "@src/shared/ui/atoms/Text"
+import AddressLink from "@src/shared/ui/molecules/AddressLink"
 import {
     eventClockLabel,
     eventTypeLabel,
@@ -34,9 +36,16 @@ function DayListEventCard({
                         {eventTypeLabel(event.type)}
                     </Text>
                     {event.location ? (
-                        <Text as="p" size="sm" tone="muted">
-                            {event.location}
-                        </Text>
+                        <AddressLink
+                            as="p"
+                            size="sm"
+                            label={event.location}
+                            href={
+                                event.locationLink?.trim()
+                                    ? resolveLocationHref(event.locationLink)
+                                    : undefined
+                            }
+                        />
                     ) : null}
                 </div>
             </div>

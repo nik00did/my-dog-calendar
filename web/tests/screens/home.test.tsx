@@ -8,6 +8,7 @@ import {
     createDogFriend,
     createMyDog,
     emptySnapshot,
+    resolveLocationHref,
 } from "@src/domain"
 import { MOCK_DOG_FRIENDS } from "@src/screens/home/constants.ts"
 import {
@@ -15,7 +16,6 @@ import {
     formatEventClock,
     kindLabelFromType,
     nextEventCard,
-    resolveLocationHref,
     whenLabelFromDate,
 } from "@src/screens/home/helpers.ts"
 import { createLocalStorageCalendarStore } from "@src/storage"

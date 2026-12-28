@@ -1,6 +1,5 @@
 import {
-    GOOGLE_MAPS_API,
-    HTTP_URL_PREFIX,
+    resolveLocationHref,
     type CalendarEvent,
     type CalendarSnapshot,
 } from "@src/domain"
@@ -62,25 +61,6 @@ export function companionsLabel(
     }
 
     return names.length === 0 ? EMPTY_COMPANIONS_LABEL : names.join(" — ")
-}
-
-function googleMapsSearchHref(address: string): string {
-    const { url, queryParams } = GOOGLE_MAPS_API.search
-    const search = new URLSearchParams({
-        ...queryParams,
-        query: address,
-    })
-
-    return `${url}?${search.toString()}`
-}
-
-export function resolveLocationHref(link: string): string {
-    const trimmed = link.trim()
-
-    if (HTTP_URL_PREFIX.test(trimmed))
-        return trimmed
-
-    return googleMapsSearchHref(trimmed)
 }
 
 export type NextEventCardLocation = {

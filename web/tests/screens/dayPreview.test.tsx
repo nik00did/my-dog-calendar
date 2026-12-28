@@ -83,6 +83,27 @@ describe("DayPreviewScreen", () => {
         ).toBeInTheDocument()
     })
 
+    it("renders the location as a link when locationLink is set", async () => {
+        const user = userEvent.setup()
+        const when = new Date()
+        when.setHours(10, 0, 0, 0)
+
+        createLocalStorageCalendarStore().saveEvent(
+            createCalendarEvent({
+                dateTime: when.toISOString(),
+                location: "Riverside Park",
+                locationLink: "https://maps.example/riverside",
+            }),
+        )
+
+        renderApp("/calendar")
+        await user.click(screen.getByRole("gridcell", { current: "date" }))
+
+        const link = screen.getByRole("link", { name: "Riverside Park" })
+
+        expect(link).toHaveAttribute("href", "https://maps.example/riverside")
+    })
+
     it("switches to schedule mode with the full hour grid", async () => {
         const user = userEvent.setup()
         const when = new Date()

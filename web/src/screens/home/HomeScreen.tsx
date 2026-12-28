@@ -2,8 +2,8 @@ import { useNavigate } from "react-router-dom"
 import { nextUpcomingEvent } from "@src/domain"
 import Avatar from "@src/shared/ui/atoms/Avatar"
 import Icon from "@src/shared/ui/atoms/Icon"
-import Link from "@src/shared/ui/atoms/Link"
 import Text from "@src/shared/ui/atoms/Text"
+import AddressLink from "@src/shared/ui/molecules/AddressLink"
 import Carousel from "@src/shared/ui/molecules/Carousel"
 import { createLocalStorageCalendarStore } from "@src/storage"
 import { MOCK_DOG_FRIENDS } from "./constants.ts"
@@ -42,16 +42,10 @@ function HomeScreen() {
                     </Text>
                     <Text tone="muted">{card.kindLabel}</Text>
                     {card.location ? (
-                        <span className={styles.location}>
-                            <Icon name="location" className={styles.chipIcon} />
-                            {card.location.href ? (
-                                <Link href={card.location.href}>
-                                    {card.location.label}
-                                </Link>
-                            ) : (
-                                <Text tone="muted">{card.location.label}</Text>
-                            )}
-                        </span>
+                        <AddressLink
+                            label={card.location.label}
+                            href={card.location.href}
+                        />
                     ) : null}
                     <Text size="sm" tone="muted">
                         {card.companions}
