@@ -127,16 +127,6 @@
     color: var(--color-muted);
 }
 
-.past {
-    color: var(--color-muted);
-    cursor: default;
-}
-
-.past:hover,
-.past:active {
-    background: transparent;
-}
-
 .number {
     display: grid;
     place-items: center;

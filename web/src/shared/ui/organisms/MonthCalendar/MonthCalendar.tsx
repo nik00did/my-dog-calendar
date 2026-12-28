@@ -86,7 +86,6 @@ function MonthCalendar({
                                 styles.day,
                                 cell.inCurrentMonth ? null : styles.outside,
                                 cell.isToday ? styles.today : null,
-                                cell.isPast ? styles.past : null,
                                 selectedDate === cell.isoDate
                                     ? styles.selected
                                     : null,

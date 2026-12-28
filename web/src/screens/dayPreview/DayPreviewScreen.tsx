@@ -6,12 +6,7 @@ import EmptyDayPanel from "@src/shared/ui/molecules/EmptyDayPanel"
 import DayEventList from "@src/shared/ui/organisms/DayEventList"
 import DayScheduleTimeline from "@src/shared/ui/organisms/DayScheduleTimeline"
 import { createLocalStorageCalendarStore } from "@src/storage"
-import {
-    canMutateDay,
-    eventsOnDay,
-    formatDayTitle,
-    resolveDayParam,
-} from "./helpers.ts"
+import { eventsOnDay, formatDayTitle, resolveDayParam } from "./helpers.ts"
 import styles from "./DayPreviewScreen.module.css"
 
 const store = createLocalStorageCalendarStore()
@@ -38,7 +33,6 @@ function DayPreviewScreen() {
     if (!isoDate)
         return null
 
-    const canMutate = canMutateDay(isoDate)
     const title = formatDayTitle(isoDate)
     const empty = events.length === 0
 
@@ -61,7 +55,7 @@ function DayPreviewScreen() {
                 <DayPreviewHeader
                     title={title}
                     view={view}
-                    showAdd={canMutate}
+                    showAdd
                     onBack={() => navigate("/calendar")}
                     onToggleView={() =>
                         setView((current) =>
@@ -73,17 +67,17 @@ function DayPreviewScreen() {
             </div>
             <div className={styles.body}>
                 {empty ? (
-                    <EmptyDayPanel showAdd={canMutate} onAdd={goCreate} />
+                    <EmptyDayPanel showAdd onAdd={goCreate} />
                 ) : view === "schedule" ? (
                     <DayScheduleTimeline
                         events={events}
-                        interactive={canMutate}
+                        interactive
                         onOpenEvent={openEdit}
                     />
                 ) : (
                     <DayEventList
                         events={events}
-                        canMutate={canMutate}
+                        canMutate
                         onEdit={openEdit}
                         onDelete={handleDelete}
                     />

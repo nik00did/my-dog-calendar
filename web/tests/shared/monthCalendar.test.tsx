@@ -16,20 +16,14 @@ describe("MonthCalendar helpers", () => {
         expect(cells[0]).toMatchObject({
             isoDate: "2025-04-27",
             inCurrentMonth: false,
-            isPast: true,
         })
         expect(cells[4]).toMatchObject({
             isoDate: "2025-05-01",
             inCurrentMonth: true,
-            isPast: true,
         })
         expect(cells.find((cell) => cell.isoDate === "2025-05-14")).toMatchObject({
             isToday: true,
-            isPast: false,
         })
-        expect(cells.find((cell) => cell.isoDate === "2025-05-15")?.isPast).toBe(
-            false,
-        )
     })
 
     it("shifts months across year boundaries", () => {

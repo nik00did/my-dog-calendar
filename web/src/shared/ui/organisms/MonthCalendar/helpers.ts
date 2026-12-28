@@ -60,7 +60,6 @@ export function buildMonthGrid(
             day: cursorDay,
             inCurrentMonth: cursorMonth === monthIndex && cursorYear === year,
             isToday: isoDate === todayKey,
-            isPast: isoDate < todayKey,
         })
 
         cursor.setDate(cursor.getDate() + 1)

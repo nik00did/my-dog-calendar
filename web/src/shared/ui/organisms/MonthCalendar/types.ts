@@ -21,5 +21,4 @@ export type MonthGridCell = {
     day: number
     inCurrentMonth: boolean
     isToday: boolean
-    isPast: boolean
 }

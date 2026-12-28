@@ -7,7 +7,6 @@ import { createCalendarEvent } from "@src/domain"
 import {
     eventsOnDay,
     formatDayTitle,
-    isPastDateKey,
 } from "@src/screens/dayPreview/helpers.ts"
 import { localDateKey } from "@src/shared/utils"
 import { createLocalStorageCalendarStore } from "@src/storage"
@@ -42,13 +41,6 @@ describe("day preview helpers", () => {
 
     it("formats the header title", () => {
         expect(formatDayTitle("2026-05-17")).toBe("Sunday, May 17")
-    })
-
-    it("detects past calendar keys", () => {
-        const today = new Date(2026, 4, 17)
-
-        expect(isPastDateKey("2026-05-16", today)).toBe(true)
-        expect(isPastDateKey("2026-05-17", today)).toBe(false)
     })
 })
 
@@ -167,15 +159,13 @@ describe("DayPreviewScreen", () => {
         expect(createLocalStorageCalendarStore().load().events).toEqual([])
     })
 
-    it("hides add actions on a past day", async () => {
+    it("shows add actions on a past day", async () => {
         const past = "2020-01-15"
 
         renderApp(`/calendar/day/${past}`)
 
         expect(screen.getByText("No events this day")).toBeInTheDocument()
-        expect(
-            screen.queryByRole("button", { name: "Add event" }),
-        ).not.toBeInTheDocument()
+        expect(screen.getAllByRole("button", { name: "Add event" }).length).toBeGreaterThan(0)
     })
 
     it("redirects invalid day params to the calendar", async () => {
@@ -228,7 +218,7 @@ describe("DayPreviewScreen", () => {
         expect(screen.getByLabelText("Day schedule")).toBeInTheDocument()
     })
 
-    it("hides edit actions for events on a past day", async () => {
+    it("shows edit actions for events on a past day", async () => {
         const store = createLocalStorageCalendarStore()
 
         store.saveEvent(
@@ -242,12 +232,8 @@ describe("DayPreviewScreen", () => {
 
         expect(screen.getByText("Walk")).toBeInTheDocument()
         expect(screen.getByText("Old park")).toBeInTheDocument()
-        expect(
-            screen.queryByRole("button", { name: "Edit" }),
-        ).not.toBeInTheDocument()
-        expect(
-            screen.queryByRole("button", { name: "Delete" }),
-        ).not.toBeInTheDocument()
+        expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument()
+        expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument()
     })
 
     it("opens edit from schedule mode on a mutable day", async () => {
@@ -273,7 +259,7 @@ describe("DayPreviewScreen", () => {
         ).toBeInTheDocument()
     })
 
-    it("shows read-only schedule blocks on a past day", async () => {
+    it("opens edit from schedule mode on a past day", async () => {
         const user = userEvent.setup()
 
         createLocalStorageCalendarStore().saveEvent(
@@ -285,11 +271,12 @@ describe("DayPreviewScreen", () => {
 
         renderApp("/calendar/day/2020-01-15")
         await user.click(screen.getByRole("button", { name: "Show schedule" }))
+        await user.click(
+            screen.getByRole("button", { name: "Walk Old park" }),
+        )
 
-        expect(screen.getByText("Walk")).toBeInTheDocument()
-        expect(screen.getByText("Old park")).toBeInTheDocument()
         expect(
-            screen.queryByRole("button", { name: /walk/i }),
-        ).not.toBeInTheDocument()
+            screen.getByRole("heading", { name: "Edit event" }),
+        ).toBeInTheDocument()
     })
 })

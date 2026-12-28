@@ -39,14 +39,6 @@ export function formatDayTitle(isoDate: string): string {
     })
 }
 
-export function isPastDateKey(isoDate: string, today = new Date()): boolean {
-    return isoDate < localDateKey(today)
-}
-
-export function canMutateDay(isoDate: string, today = new Date()): boolean {
-    return !isPastDateKey(isoDate, today)
-}
-
 export {
     ALL_DAY_HOURS,
     eventHourKey,
