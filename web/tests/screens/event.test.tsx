@@ -352,4 +352,32 @@ describe("EventFormScreen", () => {
             ).toBeInTheDocument()
         })
     })
+
+    it("returns to the calendar from the form back button", async () => {
+        const user = userEvent.setup()
+
+        renderApp("/calendar/new")
+
+        await user.click(screen.getByRole("button", { name: "Back" }))
+
+        expect(
+            screen.getByRole("heading", { name: "Calendar" }),
+        ).toBeInTheDocument()
+    })
+
+    it("persists an optional location link when saving", async () => {
+        const user = userEvent.setup()
+
+        renderApp("/calendar/new")
+
+        await user.type(
+            screen.getByLabelText("Location link"),
+            "https://maps.example/park",
+        )
+        await user.click(screen.getByRole("button", { name: "Save" }))
+
+        const saved = createLocalStorageCalendarStore().load().events[0]
+
+        expect(saved.locationLink).toBe("https://maps.example/park")
+    })
 })

@@ -10,6 +10,7 @@ import Icon from "@src/shared/ui/atoms/Icon"
 import Select from "@src/shared/ui/atoms/Select"
 import Text from "@src/shared/ui/atoms/Text"
 import TextArea from "@src/shared/ui/atoms/TextArea"
+import Link from "@src/shared/ui/atoms/Link"
 import TextInput from "@src/shared/ui/atoms/TextInput"
 import Carousel from "@src/shared/ui/molecules/Carousel"
 import NavItem, { type NavEntry } from "@src/shared/ui/molecules/NavItem"
@@ -26,6 +27,7 @@ const sampleItems: readonly NavEntry[] = [
 
 describe("shared ui", () => {
     it("re-exports atomic layers", () => {
+        expect(atoms.Link).toBe(Link)
         expect(atoms.Text).toBe(Text)
         expect(atoms.Icon).toBe(Icon)
         expect(atoms.Avatar).toBe(Avatar)
@@ -40,6 +42,20 @@ describe("shared ui", () => {
         expect(organisms.DesktopSidebar).toBe(DesktopSidebar)
         expect(organisms.MonthCalendar).toBe(MonthCalendar)
         expect(templates.ScreenPlaceholder).toBe(ScreenPlaceholder)
+    })
+
+    it("renders internal links without target when external is false", () => {
+        render(
+            <Link href="/calendar" external={false}>
+                Calendar
+            </Link>,
+        )
+
+        const link = screen.getByRole("link", { name: "Calendar" })
+
+        expect(link).toHaveAttribute("href", "/calendar")
+        expect(link).not.toHaveAttribute("target")
+        expect(link).not.toHaveAttribute("rel")
     })
 
     it("renders text and titled icons", () => {

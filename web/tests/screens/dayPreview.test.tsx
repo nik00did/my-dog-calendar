@@ -102,6 +102,27 @@ describe("DayPreviewScreen", () => {
         expect(screen.getByText("23:00")).toBeInTheDocument()
     })
 
+    it("toggles back from schedule to list view", async () => {
+        const user = userEvent.setup()
+        const when = new Date()
+        when.setHours(10, 0, 0, 0)
+
+        createLocalStorageCalendarStore().saveEvent(
+            createCalendarEvent({ dateTime: when.toISOString() }),
+        )
+        renderApp(`/calendar/day/${localDateKey(when)}`)
+
+        await user.click(screen.getByRole("button", { name: "Show schedule" }))
+        expect(screen.getByLabelText("Day schedule")).toBeInTheDocument()
+
+        await user.click(screen.getByRole("button", { name: "Show list" }))
+
+        expect(
+            screen.getByRole("button", { name: "Edit" }),
+        ).toBeInTheDocument()
+        expect(screen.queryByLabelText("Day schedule")).not.toBeInTheDocument()
+    })
+
     it("deletes an event from list mode", async () => {
         const user = userEvent.setup()
         const when = new Date()
@@ -144,5 +165,110 @@ describe("DayPreviewScreen", () => {
                 screen.getByRole("heading", { name: "Calendar" }),
             ).toBeInTheDocument()
         })
+    })
+
+    it("navigates to new event with the day query from Add", async () => {
+        const user = userEvent.setup()
+        const iso = localDateKey(new Date())
+        const when = new Date()
+        when.setHours(10, 0, 0, 0)
+
+        createLocalStorageCalendarStore().saveEvent(
+            createCalendarEvent({ dateTime: when.toISOString() }),
+        )
+        renderApp(`/calendar/day/${iso}`)
+
+        await user.click(screen.getByRole("button", { name: "Add event" }))
+
+        expect(
+            screen.getByRole("heading", { name: "New event" }),
+        ).toBeInTheDocument()
+        expect(screen.getByLabelText("Date")).toHaveValue(iso)
+    })
+
+    it("lists events without a location line when location is omitted", async () => {
+        const user = userEvent.setup()
+        const when = new Date()
+        when.setHours(11, 0, 0, 0)
+
+        createLocalStorageCalendarStore().saveEvent(
+            createCalendarEvent({
+                dateTime: when.toISOString(),
+                type: "training",
+            }),
+        )
+
+        renderApp(`/calendar/day/${localDateKey(when)}`)
+
+        expect(screen.getByText("Training")).toBeInTheDocument()
+        expect(screen.queryByText("Riverside Park")).not.toBeInTheDocument()
+
+        await user.click(screen.getByRole("button", { name: "Show schedule" }))
+        expect(screen.getByLabelText("Day schedule")).toBeInTheDocument()
+    })
+
+    it("hides edit actions for events on a past day", async () => {
+        const store = createLocalStorageCalendarStore()
+
+        store.saveEvent(
+            createCalendarEvent({
+                dateTime: new Date(2020, 0, 15, 10).toISOString(),
+                location: "Old park",
+            }),
+        )
+
+        renderApp("/calendar/day/2020-01-15")
+
+        expect(screen.getByText("Walk")).toBeInTheDocument()
+        expect(screen.getByText("Old park")).toBeInTheDocument()
+        expect(
+            screen.queryByRole("button", { name: "Edit" }),
+        ).not.toBeInTheDocument()
+        expect(
+            screen.queryByRole("button", { name: "Delete" }),
+        ).not.toBeInTheDocument()
+    })
+
+    it("opens edit from schedule mode on a mutable day", async () => {
+        const user = userEvent.setup()
+        const when = new Date()
+        when.setHours(10, 0, 0, 0)
+
+        createLocalStorageCalendarStore().saveEvent(
+            createCalendarEvent({
+                dateTime: when.toISOString(),
+                location: "Riverside Park",
+            }),
+        )
+
+        renderApp(`/calendar/day/${localDateKey(when)}`)
+        await user.click(screen.getByRole("button", { name: "Show schedule" }))
+        await user.click(
+            screen.getByRole("button", { name: "Walk Riverside Park" }),
+        )
+
+        expect(
+            screen.getByRole("heading", { name: "Edit event" }),
+        ).toBeInTheDocument()
+    })
+
+    it("shows read-only schedule blocks on a past day", async () => {
+        const user = userEvent.setup()
+
+        createLocalStorageCalendarStore().saveEvent(
+            createCalendarEvent({
+                dateTime: new Date(2020, 0, 15, 10).toISOString(),
+                location: "Old park",
+            }),
+        )
+
+        renderApp("/calendar/day/2020-01-15")
+        await user.click(screen.getByRole("button", { name: "Show schedule" }))
+
+        expect(screen.getByText("Walk")).toBeInTheDocument()
+        expect(screen.getByText("Old park")).toBeInTheDocument()
+        expect(
+            screen.queryByRole("button", { name: /walk/i }),
+        ).not.toBeInTheDocument()
     })
 })
