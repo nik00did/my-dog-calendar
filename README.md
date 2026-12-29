@@ -66,7 +66,7 @@ Skeleton like Iron Man 2.0: workspaces, quality from day one, empty app shell.
 | **1.5** | _Skipped._ PWA base moved to **G4** — needs a hosted HTTPS app (iPhone Add to Home Screen). Desktop Chrome install is not a useful proxy. |
 | **1.6 Data contracts** ✅ | Domain types + thin **`localStorage`** adapter (one JSON document + version). Offline is a **backup path**: write a walk note without network, then push to Mongo when online — not a full multi-device/conflict product. At most ~two phones, not simultaneous. No RxDB / IndexedDB / TanStack Query / Redux in this slice (RxDB only if usage later outgrows localStorage). Entities: **`myDogs`** (always a list — owner has **several** dogs; never a singleton) · **`dogFriends`** (many) · **`events`** (`CalendarEvent`, not `Walk` / not DOM `Event`). `CalendarEvent.type`: `"walk"` \| `"training"` (extensible; default `"walk"`). Fields: id, dateTime (ISO), optional location, **`myDogIds[]`** + **`dogFriendIds[]`**, status planned/done, notes, takeaways, optional mood great/okay/tricky, createdAt/updatedAt. Notes live on the event; profiles aggregate events that include that dog. Same store interface later for the API client. |
 
-**Suggested start order:** 1.1 → 1.2 → 1.3 → 1.4 → **1.6** → 2.1 → **2.2 persist** → **3.3a → 3.3b → 3.3c** (3.3d can run with 3.3c) → 2.2b / **2.2c** / 2.3 data / 2.4 → 3.4 → G4 (PWA once the app is on HTTPS).
+**Suggested start order:** 1.1 → 1.2 → 1.3 → 1.4 → **1.6** → 2.1 → **2.2 persist** → **3.3a** → **3.4a** → **3.3b** (snapshot HTTP with Bearer) → **3.4b** → **3.4c** → **3.3c** (3.3d with 3.3c) → 2.2b / **2.2c** / 2.3 data / 2.4 → **3.5** → G4 (PWA once the app is on HTTPS). Do not expose an unauthenticated snapshot on a public API.
 
 ### G2 — Core product (local-first UX)
 
@@ -99,8 +99,11 @@ Stub `api/` → a real backend. Frontend stays on **localStorage** until the cli
 | **3.3a Async store port** | `CalendarStore` methods return `Promise`. localStorage adapter wraps sync in `Promise.resolve`. One app-level store; screens do not construct the adapter themselves. |
 | **3.3b Snapshot HTTP** | `config.api.url` from `VITE_API_URL`. GET/PUT `/snapshot` through the same store interface. UI reads **localStorage** only. Online: GET hydrates local; Save writes local then PUTs the whole document. Offline: local only. Browser never talks to Atlas. |
 | **3.3c Loading UI** | Spinner atom. Calendar shows loading while the snapshot hydrates; create form shows saving. Empty occupancy until load resolves. |
-| **3.3d Health (Query)** | **TanStack Query** only for non-domain HTTP (`GET /health`, session, etc.) — not a second cache of dogs/events. Can run with 3.3c. |
-| **3.4 Sync / auth minimal** | Simple last-write-wins when asked; not simultaneous editing. No social network. RxDB/IndexedDB only if localStorage later proves too small (photos, many devices). |
+| **3.3d Health (Query)** | **TanStack Query** only for non-domain HTTP (`GET /health`, `GET /auth/session`, etc.) — not a second cache of dogs/events. Can run with 3.3c. |
+| **3.4a JWT auth (API)** | Env: `JWT_SECRET`, `JWT_EXPIRES_IN`, `AUTH_USERNAME`, `AUTH_PASSWORD` or `AUTH_PASSWORD_HASH`. Optional `AUTH_DISABLED` for local only. `POST /auth/login` → JWT; optional `GET /auth/session` (Bearer). Middleware on `GET`/`PUT /snapshot` when auth is on. Calendar Mongo `_id` = JWT `sub` (single owner id, e.g. `owner`), not `"default"`. Migrate existing `default` doc once if needed. Tests: login + 401/200 on snapshot. Deps: `jsonwebtoken`, bcrypt. |
+| **3.4b Login UI (web)** | Route `/login` outside tab shell (`light-glass`, `TextInput` + `password`, `Button`). `web/src/auth/`: token storage (`config.auth.storageKey`), `login()`, `Authorization` helper for API calls. On success → `from` query or `/`. Extend `TextInput` type with `password`. Tests: form + token persistence. |
+| **3.4c Auth + sync seam** | Wire **3.3b** client: snapshot requests send Bearer; `401` → clear token + redirect `/login`. If `VITE_API_URL` is set, `RequireAuth` (or equivalent) around main shell. Optional logout. Session check via **3.3d** on `/auth/session` — not a second dogs/events cache. |
+| **3.5 Sync minimal** | Last-write-wins when asked; not simultaneous editing. No social network. RxDB/IndexedDB only if localStorage later proves too small (photos, many devices). |
 
 ### G4 — PWA
 
@@ -131,9 +134,10 @@ After HTTPS (host from G3 or Pages). Separate from backend work.
 | Client domain data | **localStorage** (thin adapter). RxDB later only if the app outgrows this |
 | Server/HTTP cache (G3.3) | TanStack Query for non-domain requests only |
 | Backend (G3) | Express + MongoDB Atlas |
+| Auth (G3.4) | JWT on API; short login/password screen on web; credentials in host env only |
 | Repo | Monorepo (`web` + `api`) |
 
-Personal dog calendar: monorepo, localStorage local-first (many dogs, events with type walk/training; offline notes as a backup path), Jest/TDD + husky + GHA from the start, Express/Mongo in G3, PWA in G4, Query later without duplicating domain state.
+Personal dog calendar: monorepo, localStorage local-first (many dogs, events with type walk/training; offline notes as a backup path), Jest/TDD + husky + GHA from the start, Express/Mongo + JWT auth in G3, PWA in G4, Query later without duplicating domain state.
 
 ## Status
 
