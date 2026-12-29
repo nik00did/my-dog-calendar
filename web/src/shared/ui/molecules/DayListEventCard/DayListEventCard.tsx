@@ -4,6 +4,7 @@ import Text from "@src/shared/ui/atoms/Text"
 import AddressLink from "@src/shared/ui/molecules/AddressLink"
 import {
     eventClockLabel,
+    eventDurationLabel,
     eventTypeLabel,
 } from "@src/shared/utils/eventDisplay.ts"
 import { joinClassNames } from "@src/shared/utils"
@@ -17,6 +18,8 @@ function DayListEventCard({
     onDelete,
     className,
 }: DayListEventCardProps) {
+    const durationLabel = eventDurationLabel(event)
+
     return (
         <article
             className={joinClassNames(
@@ -32,9 +35,21 @@ function DayListEventCard({
                     </Text>
                 </time>
                 <div className={styles.body}>
-                    <Text as="h2" size="md" weight="semibold">
-                        {eventTypeLabel(event.type)}
-                    </Text>
+                    <div className={styles.titleRow}>
+                        <Text as="h2" size="md" weight="semibold">
+                            {eventTypeLabel(event.type)}
+                        </Text>
+                        {durationLabel ? (
+                            <Text
+                                as="span"
+                                size="xs"
+                                tone="muted"
+                                className={styles.duration}
+                            >
+                                {durationLabel}
+                            </Text>
+                        ) : null}
+                    </div>
                     {event.location ? (
                         <AddressLink
                             as="p"

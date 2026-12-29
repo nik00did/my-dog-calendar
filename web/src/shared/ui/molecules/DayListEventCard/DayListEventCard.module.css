@@ -34,6 +34,17 @@
     min-width: 0;
 }
 
+.titleRow {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1);
+}
+
+.duration {
+    display: inline;
+}
+
 .actions {
     display: flex;
     justify-content: flex-end;

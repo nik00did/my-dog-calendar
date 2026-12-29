@@ -1,4 +1,8 @@
 import type { CalendarEvent } from "@src/domain"
+import {
+    effectiveDurationMinutes,
+    eventTravelMinutes,
+} from "@src/shared/utils/eventScheduleLayout.ts"
 
 function clockTimeFromDate(date: Date): string {
     const hours = String(date.getHours()).padStart(2, "0")
@@ -16,6 +20,25 @@ export function eventSubtitle(event: CalendarEvent): string | undefined {
         return event.notes.trim()
 
     return undefined
+}
+
+export function eventDurationLabel(event: CalendarEvent): string {
+    const base = formatDurationMinutes(effectiveDurationMinutes(event))
+
+    if (!base)
+        return ""
+
+    if (event.type !== "walk")
+        return base
+
+    const travel = eventTravelMinutes(event)
+
+    if (travel < 1)
+        return base
+
+    const travelPart = formatDurationMinutes(travel)
+
+    return `${base} (+ ${travelPart})`
 }
 
 export function formatDurationMinutes(totalMinutes: number): string {
