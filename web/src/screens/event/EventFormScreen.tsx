@@ -15,13 +15,16 @@ import TextInput from "@src/shared/ui/atoms/TextInput"
 import SegmentedControl from "@src/shared/ui/molecules/SegmentedControl"
 import { createLocalStorageCalendarStore } from "@src/storage"
 import {
+    DEFAULT_EVENT_DURATION,
     DEFAULT_EVENT_TIME,
+    DEFAULT_EVENT_TRAVEL,
     EVENT_TYPE_OPTIONS,
     MOCK_FRIEND_OPTIONS,
 } from "./constants.ts"
 import {
     eventDateTime,
     formValuesFromEvent,
+    optionalDurationMinutesFromClock,
     optionalText,
     resolveEventDate,
 } from "./helpers.ts"
@@ -47,6 +50,8 @@ function initialFormValues(
         type: DEFAULT_EVENT_TYPE,
         date: resolveEventDate(dateParam, new Date()),
         time: DEFAULT_EVENT_TIME,
+        duration: DEFAULT_EVENT_DURATION,
+        travel: DEFAULT_EVENT_TRAVEL,
         location: "",
         locationLink: "",
         notes: "",
@@ -62,6 +67,8 @@ function EventFormScreen() {
     const [eventType, setEventType] = useState<CalendarEventType>(initial.type)
     const [date, setDate] = useState(initial.date)
     const [time, setTime] = useState(initial.time)
+    const [duration, setDuration] = useState(initial.duration)
+    const [travel, setTravel] = useState(initial.travel)
     const [friendId, setFriendId] = useState("")
     const [location, setLocation] = useState(initial.location)
     const [locationLink, setLocationLink] = useState(initial.locationLink)
@@ -77,6 +84,8 @@ function EventFormScreen() {
         const next = {
             dateTime: eventDateTime(date, time),
             type: eventType,
+            durationMinutes: optionalDurationMinutesFromClock(duration),
+            travelMinutes: optionalDurationMinutesFromClock(travel),
             location: optionalText(location),
             locationLink: optionalText(locationLink),
             notes: optionalText(notes),
@@ -146,6 +155,22 @@ function EventFormScreen() {
                         name="time"
                         value={time}
                         onChange={setTime}
+                    />
+                </div>
+                <div className={styles.when}>
+                    <TextInput
+                        label="Duration"
+                        type="time"
+                        name="duration"
+                        value={duration}
+                        onChange={setDuration}
+                    />
+                    <TextInput
+                        label="Travel time"
+                        type="time"
+                        name="travel"
+                        value={travel}
+                        onChange={setTravel}
                     />
                 </div>
                 <Select

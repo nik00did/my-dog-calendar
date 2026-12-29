@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
 import ThemeProvider from "@src/app/providers/ThemeProvider"
@@ -6,10 +6,12 @@ import AppRouter from "@src/app/router"
 import { createCalendarEvent } from "@src/domain"
 import { DEFAULT_EVENT_TIME } from "@src/screens/event/constants.ts"
 import {
+    clockFromDurationMinutes,
     clockTimeFromDate,
     eventDateTime,
     formValuesFromEvent,
     isIsoDateKey,
+    optionalDurationMinutesFromClock,
     optionalText,
     parseClockTime,
     resolveEventDate,
@@ -70,11 +72,23 @@ describe("event date helpers", () => {
         expect(optionalText("")).toBeUndefined()
     })
 
+    it("converts duration clocks to minutes and back", () => {
+        expect(optionalDurationMinutesFromClock("01:30")).toBe(90)
+        expect(optionalDurationMinutesFromClock("00:30")).toBe(30)
+        expect(optionalDurationMinutesFromClock("")).toBeUndefined()
+        expect(optionalDurationMinutesFromClock("00:00")).toBeUndefined()
+        expect(optionalDurationMinutesFromClock("nope")).toBeUndefined()
+        expect(clockFromDurationMinutes(90)).toBe("01:30")
+        expect(clockFromDurationMinutes(undefined)).toBe("")
+    })
+
     it("maps a stored event onto form fields", () => {
         const when = new Date(2026, 4, 6, 9, 5)
         const withCopy = createCalendarEvent({
             dateTime: when.toISOString(),
             type: "training",
+            durationMinutes: 90,
+            travelMinutes: 30,
             location: "Lake",
             locationLink: "https://maps.example/park",
             notes: "Ball",
@@ -88,6 +102,8 @@ describe("event date helpers", () => {
             type: "training",
             date: "2026-05-06",
             time: "09:05",
+            duration: "01:30",
+            travel: "00:30",
             location: "Lake",
             locationLink: "https://maps.example/park",
             notes: "Ball",
@@ -96,6 +112,8 @@ describe("event date helpers", () => {
             type: "walk",
             date: "2026-01-02",
             time: "15:00",
+            duration: "01:00",
+            travel: "00:00",
             location: "",
             locationLink: "",
             notes: "",
@@ -125,6 +143,8 @@ describe("EventFormScreen", () => {
         )
         expect(screen.getByLabelText("Date")).toHaveValue(today)
         expect(screen.getByLabelText("Time")).toHaveValue(DEFAULT_EVENT_TIME)
+        expect(screen.getByLabelText("Duration")).toHaveValue("01:00")
+        expect(screen.getByLabelText("Travel time")).toHaveValue("00:00")
         expect(screen.getByLabelText("Friends")).toHaveValue("")
         expect(
             screen.queryByRole("button", { name: "Delete" }),
@@ -206,8 +226,29 @@ describe("EventFormScreen", () => {
         const saved = createLocalStorageCalendarStore().load().events[0]
 
         expect(saved.type).toBe("training")
+        expect(saved.durationMinutes).toBe(60)
+        expect(saved.travelMinutes).toBeUndefined()
         expect(saved.location).toBeUndefined()
         expect(saved.notes).toBeUndefined()
+    })
+
+    it("saves duration and travel minutes from the duration fields", async () => {
+        const user = userEvent.setup()
+
+        renderApp("/calendar/new")
+
+        fireEvent.change(screen.getByLabelText("Duration"), {
+            target: { value: "01:30" },
+        })
+        fireEvent.change(screen.getByLabelText("Travel time"), {
+            target: { value: "00:30" },
+        })
+        await user.click(screen.getByRole("button", { name: "Save" }))
+
+        const saved = createLocalStorageCalendarStore().load().events[0]
+
+        expect(saved.durationMinutes).toBe(90)
+        expect(saved.travelMinutes).toBe(30)
     })
 
     it("opens edit from day preview and upserts the same event", async () => {
@@ -217,6 +258,8 @@ describe("EventFormScreen", () => {
         when.setHours(10, 0, 0, 0)
         const saved = createCalendarEvent({
             dateTime: when.toISOString(),
+            durationMinutes: 60,
+            travelMinutes: 15,
             location: "Riverside Park",
             notes: "Bring water",
         })
@@ -232,6 +275,8 @@ describe("EventFormScreen", () => {
         ).toBeInTheDocument()
         expect(screen.getByLabelText("Date")).toHaveValue(localDateKey(when))
         expect(screen.getByLabelText("Time")).toHaveValue("10:00")
+        expect(screen.getByLabelText("Duration")).toHaveValue("01:00")
+        expect(screen.getByLabelText("Travel time")).toHaveValue("00:15")
         expect(screen.getByLabelText("Location name")).toHaveValue(
             "Riverside Park",
         )

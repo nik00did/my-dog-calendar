@@ -24,6 +24,8 @@ export type CalendarEvent = {
     id: string
     type: CalendarEventType
     dateTime: string
+    durationMinutes?: number
+    travelMinutes?: number
     location?: string
     locationLink?: string
     myDogIds: string[]

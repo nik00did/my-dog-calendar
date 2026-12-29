@@ -98,6 +98,8 @@ export function createDogFriend(input: {
 export function createCalendarEvent(input: {
     dateTime: string
     type?: CalendarEventType
+    durationMinutes?: number
+    travelMinutes?: number
     location?: string
     locationLink?: string
     myDogIds?: string[]
@@ -113,6 +115,8 @@ export function createCalendarEvent(input: {
         id: createId(),
         type: input.type ?? DEFAULT_EVENT_TYPE,
         dateTime: input.dateTime,
+        durationMinutes: input.durationMinutes,
+        travelMinutes: input.travelMinutes,
         location: input.location,
         locationLink: input.locationLink,
         myDogIds: input.myDogIds ?? [],

@@ -26,6 +26,8 @@ export type CalendarEvent = {
     id: string
     type: CalendarEventType
     dateTime: string
+    durationMinutes?: number
+    travelMinutes?: number
     location?: string
     locationLink?: string
     myDogIds: string[]
@@ -68,6 +70,15 @@ function isNonEmptyString(value: unknown): value is string {
 
 function isOptionalString(value: unknown): boolean {
     return value === undefined || typeof value === "string"
+}
+
+function isOptionalPositiveMinutes(value: unknown): boolean {
+    return (
+        value === undefined ||
+        (typeof value === "number" &&
+            Number.isInteger(value) &&
+            value >= 1)
+    )
 }
 
 function parseStringList(value: unknown): string[] | null {
@@ -204,6 +215,8 @@ function parseCalendarEvent(value: unknown): CalendarEvent | null {
     }
 
     if (
+        !isOptionalPositiveMinutes(value.durationMinutes) ||
+        !isOptionalPositiveMinutes(value.travelMinutes) ||
         !isOptionalString(value.location) ||
         !isOptionalString(value.locationLink) ||
         !isOptionalString(value.notes) ||
@@ -227,6 +240,12 @@ function parseCalendarEvent(value: unknown): CalendarEvent | null {
         createdAt: value.createdAt,
         updatedAt: value.updatedAt,
     }
+
+    if (typeof value.durationMinutes === "number")
+        event.durationMinutes = value.durationMinutes
+
+    if (typeof value.travelMinutes === "number")
+        event.travelMinutes = value.travelMinutes
 
     if (typeof value.location === "string")
         event.location = value.location

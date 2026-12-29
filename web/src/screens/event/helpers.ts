@@ -1,5 +1,9 @@
 import type { CalendarEvent } from "@src/domain"
 import { localDateKey } from "@src/shared/utils"
+import {
+    DEFAULT_EVENT_DURATION,
+    DEFAULT_EVENT_TRAVEL,
+} from "./constants.ts"
 
 const ISO_DATE_KEY = /^\d{4}-\d{2}-\d{2}$/
 
@@ -46,6 +50,40 @@ export function optionalText(value: string): string | undefined {
     return trimmed === "" ? undefined : trimmed
 }
 
+export function clockFromDurationMinutes(
+    totalMinutes: number | undefined,
+): string {
+    if (totalMinutes === undefined || totalMinutes < 1)
+        return ""
+
+    const hours = Math.floor(totalMinutes / 60)
+    const minutes = totalMinutes % 60
+
+    return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`
+}
+
+export function optionalDurationMinutesFromClock(
+    clock: string,
+): number | undefined {
+    const trimmed = clock.trim()
+
+    if (trimmed === "")
+        return undefined
+
+    const parsed = parseClockTime(trimmed)
+
+    if (!parsed)
+        return undefined
+
+    const [hours, minutes] = parsed
+    const total = hours * 60 + minutes
+
+    if (total < 1)
+        return undefined
+
+    return total
+}
+
 export function clockTimeFromDate(date: Date): string {
     const hours = String(date.getHours()).padStart(2, "0")
     const minutes = String(date.getMinutes()).padStart(2, "0")
@@ -57,6 +95,8 @@ export function formValuesFromEvent(event: CalendarEvent): {
     type: CalendarEvent["type"]
     date: string
     time: string
+    duration: string
+    travel: string
     location: string
     locationLink: string
     notes: string
@@ -67,6 +107,12 @@ export function formValuesFromEvent(event: CalendarEvent): {
         type: event.type,
         date: localDateKey(when),
         time: clockTimeFromDate(when),
+        duration:
+            clockFromDurationMinutes(event.durationMinutes) ||
+            DEFAULT_EVENT_DURATION,
+        travel:
+            clockFromDurationMinutes(event.travelMinutes) ||
+            DEFAULT_EVENT_TRAVEL,
         location: event.location ?? "",
         locationLink: event.locationLink ?? "",
         notes: event.notes ?? "",

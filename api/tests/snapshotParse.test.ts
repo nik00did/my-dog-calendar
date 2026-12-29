@@ -72,6 +72,57 @@ describe("parseCalendarSnapshot", (): void => {
         })
     })
 
+    it("accepts optional duration and travel minutes on an event", (): void => {
+        const snapshot = sampleSnapshot()
+        const walk = snapshot.events[0]
+
+        if (!walk)
+            throw new Error("sample snapshot must include an event")
+
+        expect(
+            parseCalendarSnapshot({
+                ...snapshot,
+                events: [
+                    {
+                        ...walk,
+                        durationMinutes: 90,
+                        travelMinutes: 30,
+                    },
+                ],
+            }),
+        ).toEqual({
+            ...snapshot,
+            events: [
+                {
+                    ...walk,
+                    durationMinutes: 90,
+                    travelMinutes: 30,
+                },
+            ],
+        })
+    })
+
+    it("rejects invalid duration or travel minutes", (): void => {
+        const snapshot = sampleSnapshot()
+        const walk = snapshot.events[0]
+
+        if (!walk)
+            throw new Error("sample snapshot must include an event")
+
+        expect(
+            parseCalendarSnapshot({
+                ...snapshot,
+                events: [{ ...walk, durationMinutes: 0 }],
+            }),
+        ).toBeNull()
+        expect(
+            parseCalendarSnapshot({
+                ...snapshot,
+                events: [{ ...walk, travelMinutes: 1.5 }],
+            }),
+        ).toBeNull()
+    })
+
     it("rejects an event with an unknown type", (): void => {
         const snapshot = sampleSnapshot()
         const walk = snapshot.events[0]
