@@ -10,7 +10,10 @@ import {
     emptySnapshot,
     resolveLocationHref,
 } from "@src/domain"
-import { MOCK_DOG_FRIENDS } from "@src/screens/home/constants.ts"
+import {
+    isDisabledDogFriendSection,
+    MOCK_DOG_FRIENDS,
+} from "@src/screens/home/constants.ts"
 import {
     companionsLabel,
     formatEventClock,
@@ -138,8 +141,7 @@ describe("HomeScreen", () => {
         localStorage.clear()
     })
 
-    it("shows an empty next-event card when nothing is upcoming", async () => {
-        const user = userEvent.setup()
+    it("shows an empty next-event card when nothing is upcoming", () => {
         const past = new Date()
         past.setHours(past.getHours() - 1)
 
@@ -153,6 +155,20 @@ describe("HomeScreen", () => {
         expect(
             screen.queryByRole("button", { name: "Edit event" }),
         ).not.toBeInTheDocument()
+
+        if (isDisabledDogFriendSection) {
+            expect(
+                screen.queryByRole("heading", { name: "Dog friends" }),
+            ).not.toBeInTheDocument()
+        }
+    })
+
+    const itDogFriends = isDisabledDogFriendSection ? it.skip : it
+
+    itDogFriends("shows the dog friends carousel", async () => {
+        const user = userEvent.setup()
+
+        renderHome()
 
         expect(
             screen.getByRole("heading", { name: "Dog friends" }),

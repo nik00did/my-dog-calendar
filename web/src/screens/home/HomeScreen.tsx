@@ -6,7 +6,7 @@ import Text from "@src/shared/ui/atoms/Text"
 import AddressLink from "@src/shared/ui/molecules/AddressLink"
 import Carousel from "@src/shared/ui/molecules/Carousel"
 import { createLocalStorageCalendarStore } from "@src/storage"
-import { MOCK_DOG_FRIENDS } from "./constants.ts"
+import { MOCK_DOG_FRIENDS, isDisabledDogFriendSection } from "./constants.ts"
 import { nextEventCard } from "./helpers.ts"
 import styles from "./HomeScreen.module.css"
 
@@ -66,35 +66,37 @@ function HomeScreen() {
                 </section>
             )}
 
-            <section className={styles.friends}>
-                <div className={styles.friendsHeader}>
-                    <Text as="h2" size="lg" weight="semibold">
-                        Dog friends
-                    </Text>
-                    <button
-                        type="button"
-                        className={styles.seeAll}
-                        onClick={() => undefined}
-                    >
-                        See all
-                        <Icon
-                            name="chevronRight"
-                            className={styles.seeAllIcon}
-                        />
-                    </button>
-                </div>
-                <Carousel aria-label="Dog friends">
-                    {MOCK_DOG_FRIENDS.map((dog) => (
-                        <div key={dog.id} className={styles.friend}>
-                            <Avatar
-                                alt={dog.name}
-                                fallbackColor={dog.color}
+            {isDisabledDogFriendSection ? null : (
+                <section className={styles.friends}>
+                    <div className={styles.friendsHeader}>
+                        <Text as="h2" size="lg" weight="semibold">
+                            Dog friends
+                        </Text>
+                        <button
+                            type="button"
+                            className={styles.seeAll}
+                            onClick={() => undefined}
+                        >
+                            See all
+                            <Icon
+                                name="chevronRight"
+                                className={styles.seeAllIcon}
                             />
-                            <Text size="sm">{dog.name}</Text>
-                        </div>
-                    ))}
-                </Carousel>
-            </section>
+                        </button>
+                    </div>
+                    <Carousel aria-label="Dog friends">
+                        {MOCK_DOG_FRIENDS.map((dog) => (
+                            <div key={dog.id} className={styles.friend}>
+                                <Avatar
+                                    alt={dog.name}
+                                    fallbackColor={dog.color}
+                                />
+                                <Text size="sm">{dog.name}</Text>
+                            </div>
+                        ))}
+                    </Carousel>
+                </section>
+            )}
         </div>
     )
 }

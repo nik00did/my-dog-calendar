@@ -5,3 +5,5 @@ export const MOCK_DOG_FRIENDS = [
     { id: "mo", name: "Mo", color: "#FF9F0A" },
     { id: "koda", name: "Koda", color: "#AF52DE" },
 ] as const
+
+export const isDisabledDogFriendSection = true // temp condition
