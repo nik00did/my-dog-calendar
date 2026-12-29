@@ -10,47 +10,40 @@
 }
 
 .grid {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    grid-template-rows: repeat(24, var(--schedule-hour-min, 3.5rem));
+    position: relative;
 }
 
 .row {
-    display: grid;
-    grid-template-columns: 3rem 1fr;
-    gap: var(--space-3);
-    align-items: stretch;
-    flex: 0 0 auto;
-    height: var(--schedule-hour-min, 3.5rem);
-    min-height: var(--schedule-hour-min, 3.5rem);
+    display: contents;
+}
+
+.hourCell {
+    grid-column: 1;
+    align-self: start;
+    padding-top: var(--space-1);
+    padding-right: var(--space-1);
+    line-height: 1.2;
 }
 
 .hourLabel {
-    padding-top: var(--space-2);
     font-variant-numeric: tabular-nums;
 }
 
 .track {
-    position: relative;
-    display: flex;
-    flex-direction: column;
+    grid-column: 2;
+    align-self: stretch;
     height: 100%;
     min-height: 0;
-    padding: var(--space-1) 0;
+    border-top: 1px solid var(--color-border);
 }
 
-.guide {
-    position: absolute;
-    top: 0.85rem;
-    left: 0;
-    right: 0;
-    border-top: 1px dashed var(--color-grid-line, var(--color-border));
-    pointer-events: none;
-}
-
-.slots {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    flex: 1;
+.eventsLayer {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1 / -1;
     min-height: 0;
+    pointer-events: none;
 }

@@ -251,7 +251,7 @@ describe("DayPreviewScreen", () => {
         renderApp(`/calendar/day/${localDateKey(when)}`)
         await user.click(screen.getByRole("button", { name: "Show schedule" }))
         await user.click(
-            screen.getByRole("button", { name: "Walk Riverside Park" }),
+            screen.getByRole("button", { name: "Walk 1 hr Riverside Park" }),
         )
 
         expect(
@@ -272,7 +272,7 @@ describe("DayPreviewScreen", () => {
         renderApp("/calendar/day/2020-01-15")
         await user.click(screen.getByRole("button", { name: "Show schedule" }))
         await user.click(
-            screen.getByRole("button", { name: "Walk Old park" }),
+            screen.getByRole("button", { name: "Walk 1 hr Old park" }),
         )
 
         expect(

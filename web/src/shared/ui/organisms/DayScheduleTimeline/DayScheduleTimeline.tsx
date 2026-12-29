@@ -1,14 +1,17 @@
-import { useLayoutEffect, useRef } from "react"
+import { Fragment, useLayoutEffect, useRef } from "react"
 import Text from "@src/shared/ui/atoms/Text"
 import ScheduleEventBlock from "@src/shared/ui/molecules/ScheduleEventBlock"
+import ScheduleTravelBlock from "@src/shared/ui/molecules/ScheduleTravelBlock"
 import { formatHourLabel } from "@src/shared/utils/eventDisplay.ts"
 import {
-    ALL_DAY_HOURS,
-    eventHourKey,
-    eventsInHour,
-} from "@src/shared/utils/daySchedule.ts"
+    eventSegmentLayout,
+    eventTravelMinutes,
+    firstScheduleFocusMinutes,
+    travelSegmentLayout,
+} from "@src/shared/utils/eventScheduleLayout.ts"
+import { ALL_DAY_HOURS } from "@src/shared/utils/daySchedule.ts"
 import { joinClassNames } from "@src/shared/utils"
-import { scrollHourIntoTimeline } from "./helpers.ts"
+import { scrollMinutesIntoTimeline } from "./helpers.ts"
 import type { DayScheduleTimelineProps } from "./types.ts"
 import styles from "./DayScheduleTimeline.module.css"
 
@@ -19,17 +22,20 @@ function DayScheduleTimeline({
     className,
 }: DayScheduleTimelineProps) {
     const timelineRef = useRef<HTMLElement>(null)
-    const firstHour =
-        events.length > 0 ? eventHourKey(events[0]) : undefined
+    const focusMinutes = firstScheduleFocusMinutes(events)
 
     useLayoutEffect(() => {
         const container = timelineRef.current
 
-        if (!container || firstHour === undefined)
+        if (!container || focusMinutes === undefined)
             return
 
-        scrollHourIntoTimeline(container, firstHour)
-    }, [firstHour])
+        scrollMinutesIntoTimeline(container, focusMinutes)
+    }, [focusMinutes])
+
+    const sortedEvents = [...events].sort((left, right) =>
+        left.dateTime.localeCompare(right.dateTime),
+    )
 
     return (
         <section
@@ -44,29 +50,51 @@ function DayScheduleTimeline({
                         data-hour={hour}
                         className={styles.row}
                     >
-                        <Text
-                            as="span"
-                            size="xs"
-                            tone="muted"
-                            className={styles.hourLabel}
+                        <div
+                            className={styles.hourCell}
+                            style={{ gridRow: hour + 1 }}
                         >
-                            {formatHourLabel(hour)}
-                        </Text>
-                        <div className={styles.track}>
-                            <span className={styles.guide} aria-hidden />
-                            <div className={styles.slots}>
-                                {eventsInHour(events, hour).map((event) => (
-                                    <ScheduleEventBlock
-                                        key={event.id}
-                                        event={event}
-                                        interactive={interactive}
-                                        onOpen={onOpenEvent}
-                                    />
-                                ))}
-                            </div>
+                            <Text
+                                as="span"
+                                size="xs"
+                                tone="muted"
+                                className={styles.hourLabel}
+                            >
+                                {formatHourLabel(hour)}
+                            </Text>
                         </div>
+                        <div
+                            className={styles.track}
+                            style={{ gridRow: hour + 1 }}
+                            aria-hidden
+                        />
                     </div>
                 ))}
+                <div
+                    className={styles.eventsLayer}
+                    data-schedule-track
+                >
+                    {sortedEvents.map((event) => {
+                        const travel = travelSegmentLayout(event)
+
+                        return (
+                            <Fragment key={event.id}>
+                                {travel ? (
+                                    <ScheduleTravelBlock
+                                        layout={travel}
+                                        minutes={eventTravelMinutes(event)}
+                                    />
+                                ) : null}
+                                <ScheduleEventBlock
+                                    event={event}
+                                    layout={eventSegmentLayout(event)}
+                                    interactive={interactive}
+                                    onOpen={onOpenEvent}
+                                />
+                            </Fragment>
+                        )
+                    })}
+                </div>
             </div>
         </section>
     )

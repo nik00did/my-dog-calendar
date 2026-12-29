@@ -1,10 +1,19 @@
+.segment {
+    position: absolute;
+    left: 0;
+    right: 0;
+    box-sizing: border-box;
+    min-height: 2rem;
+    overflow: hidden;
+    pointer-events: auto;
+}
+
 .block {
     display: flex;
     align-items: flex-start;
     gap: var(--space-3);
     width: 100%;
     min-height: 0;
-    flex: 1;
     padding: var(--space-3);
     border: none;
     border-radius: var(--radius-md);
@@ -53,8 +62,19 @@
     min-width: 0;
 }
 
+.titleRow {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1);
+}
+
 .title {
-    display: block;
+    display: inline;
+}
+
+.duration {
+    display: inline;
 }
 
 .subtitle {

@@ -1,0 +1,36 @@
+.segment {
+    position: absolute;
+    left: 0;
+    right: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--color-schedule-travel-border);
+    background-color: var(--color-schedule-travel-bg);
+    background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 5px,
+        var(--color-schedule-travel-stripe) 5px,
+        var(--color-schedule-travel-stripe) 10px
+    );
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.heading {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1);
+}
+
+.label {
+    color: var(--color-muted);
+}
+
+.duration {
+    color: var(--color-muted);
+}

@@ -18,6 +18,24 @@ export function eventSubtitle(event: CalendarEvent): string | undefined {
     return undefined
 }
 
+export function formatDurationMinutes(totalMinutes: number): string {
+    if (totalMinutes < 1)
+        return ""
+
+    const hours = Math.floor(totalMinutes / 60)
+    const minutes = totalMinutes % 60
+
+    if (hours === 0)
+        return `${minutes} min`
+
+    const hourLabel = hours === 1 ? "1 hr" : `${hours} hr`
+
+    if (minutes === 0)
+        return hourLabel
+
+    return `${hourLabel} ${minutes} min`
+}
+
 export function formatEventCount(count: number): string {
     return count === 1 ? "1 event" : `${count} events`
 }
