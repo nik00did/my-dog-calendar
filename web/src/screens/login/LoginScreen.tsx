@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react"
+import { useId, useState, type FormEvent } from "react"
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom"
 import {
     ensureValidSession,
@@ -6,6 +6,7 @@ import {
     loginWithPassword,
 } from "@src/auth"
 import Button from "@src/shared/ui/atoms/Button"
+import Icon from "@src/shared/ui/atoms/Icon"
 import Text from "@src/shared/ui/atoms/Text"
 import TextInput from "@src/shared/ui/atoms/TextInput"
 import styles from "./LoginScreen.module.css"
@@ -20,14 +21,15 @@ function safeRedirectTarget(raw: string | null): string {
 function LoginScreen() {
     const navigate = useNavigate()
     const [searchParams] = useSearchParams()
+    const passwordId = useId()
     const [username, setUsername] = useState("")
     const [password, setPassword] = useState("")
+    const [passwordVisible, setPasswordVisible] = useState(false)
     const [error, setError] = useState<string | undefined>()
     const [submitting, setSubmitting] = useState(false)
 
-    if (!isAuthRequired()) 
+    if (!isAuthRequired())
         return <Navigate to="/" replace />
-    
 
     if (ensureValidSession()) {
         return (
@@ -75,14 +77,46 @@ function LoginScreen() {
                         onChange={setUsername}
                         autoComplete="username"
                     />
-                    <TextInput
-                        label="Password"
-                        name="password"
-                        type="password"
-                        value={password}
-                        onChange={setPassword}
-                        autoComplete="current-password"
-                    />
+                    <div className={styles.passwordField}>
+                        <label htmlFor={passwordId}>
+                            <Text as="span" size="sm" weight="medium">
+                                Password
+                            </Text>
+                        </label>
+                        <div className={styles.passwordRow}>
+                            <input
+                                id={passwordId}
+                                className={styles.passwordInput}
+                                name="password"
+                                type={passwordVisible ? "text" : "password"}
+                                value={password}
+                                autoComplete="current-password"
+                                onChange={(event) =>
+                                    setPassword(event.target.value)
+                                }
+                            />
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                className={styles.passwordToggle}
+                                aria-label={
+                                    passwordVisible
+                                        ? "Hide password"
+                                        : "Show password"
+                                }
+                                aria-pressed={passwordVisible}
+                                onClick={() =>
+                                    setPasswordVisible((visible) => !visible)
+                                }
+                            >
+                                <Icon
+                                    name={
+                                        passwordVisible ? "eyeOff" : "eye"
+                                    }
+                                />
+                            </Button>
+                        </div>
+                    </div>
                     {error ? (
                         <Text
                             as="p"
@@ -93,7 +127,11 @@ function LoginScreen() {
                             {error}
                         </Text>
                     ) : null}
-                    <Button type="submit" disabled={submitting} className={styles.submit}>
+                    <Button
+                        type="submit"
+                        disabled={submitting}
+                        className={styles.submit}
+                    >
                         Sign in
                     </Button>
                 </form>

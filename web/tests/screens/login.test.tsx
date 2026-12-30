@@ -103,6 +103,33 @@ describe("LoginScreen", () => {
         expect(loginWithPassword).toHaveBeenCalledWith("julnik", "secret")
     })
 
+    it("toggles password visibility on the login field", async () => {
+        const user = userEvent.setup()
+
+        isAuthRequired.mockReturnValue(true)
+        ensureValidSession.mockReturnValue(false)
+
+        render(
+            <MemoryRouter initialEntries={["/login"]}>
+                <Routes>
+                    <Route path="login" element={<LoginScreen />} />
+                </Routes>
+            </MemoryRouter>,
+        )
+
+        const field = screen.getByLabelText("Password")
+
+        expect(field).toHaveAttribute("type", "password")
+
+        await user.click(screen.getByRole("button", { name: "Show password" }))
+
+        expect(field).toHaveAttribute("type", "text")
+
+        await user.click(screen.getByRole("button", { name: "Hide password" }))
+
+        expect(field).toHaveAttribute("type", "password")
+    })
+
     it("shows an error when login fails", async () => {
         const user = userEvent.setup()
 

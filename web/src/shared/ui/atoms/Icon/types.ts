@@ -9,6 +9,8 @@ export type IconName =
     | "walk"
     | "plus"
     | "list"
+    | "eye"
+    | "eyeOff"
 
 export type IconProps = {
     name: IconName
