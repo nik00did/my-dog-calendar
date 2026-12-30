@@ -47,7 +47,59 @@ Default route: **Home** (`/`).
 ## Development plan
 
 Agreed high-level plan: **4 Goals (G)** → **slices**.  
-Focus for now: frontend. Monorepo includes both web and API; Express/Mongo is **G3**, PWA is **G4**.
+Monorepo includes both web and API; Express/Mongo is **G3**, PWA is **G4**.
+
+### Release v1 scope
+
+First public use = **calendar flow + Home next event**, backed by **snapshot sync** (localStorage + `GET`/`PUT /snapshot`). No separate REST per entity.
+
+| In v1 | Out of v1 (later slices) |
+| --- | --- |
+| **Calendar** — month grid, occupancy dots (2.1 ✅) | **Dogs** / **Notes** tabs (placeholders only) |
+| **Day preview** — list / schedule, delete (2.2c ✅) | **2.4** — my dogs + dog friends CRUD, friend profile |
+| **Event create / edit** — form fields persisted locally (2.2 / 2.2b ✅) | **2.5** — post-event log, Notes journal |
+| **Home** — soonest upcoming event from store; edit → calendar (2.3 ✅ for v1) | **2.6** — desktop split layout |
+| **Login + JWT** when `VITE_API_URL` is set (3.4b / 3.4c ✅) | Home **dog-friends carousel** (hidden until 2.4; mocks today) |
+| **API** — `health`, `auth`, whole-document snapshot (3.1–3.2, 3.4a ✅) | Form **Friends** select — UI only; `dogFriendIds` not saved until 2.4 |
+
+**Screen flow (v1):** Home ↔ Calendar → day preview → new/edit event. All product reads/writes go through one `CalendarSnapshot` (`version: 1`) in localStorage; with API, the same JSON is one Mongo document per owner (`sub`, usually `owner`).
+
+**Data in v1:** primarily **`events[]`** (type, dateTime, duration/travel, location, notes, status, timestamps). **`myDogs`** / **`dogFriends`** stay empty arrays in practice until **2.4** — the schema and API already accept them.
+
+**API surface for v1:** no new routes. `PUT /snapshot` replaces the full document (last-write-wins). Browser never talks to Atlas.
+
+**Minimal sync (G3.3b + 3.5):** UI reads/writes **localStorage** first. If `VITE_API_URL` is set: after login / app init → `GET /snapshot` hydrates local; each mutation → update local then `PUT` whole snapshot. Offline → local only; push when online. Not multi-device conflict resolution (~two phones, not simultaneous).
+
+**PWA (G4):** not required to ship web + API + DB; **4.1** after HTTPS (e.g. GitHub Pages). Installability on iPhone is the gate for G4, not for backend deploy.
+
+### v1 implementation order (remaining work)
+
+Finish **G3.3** client seam before production deploy; optional **G4.1** after static hosting works.
+
+| Step | Slice | Why |
+| --- | --- | --- |
+| 1 | **3.3a** | Async `CalendarStore`, single app-level instance — screens stop creating their own adapter |
+| 2 | **3.3b** | Hydrate + `PUT` via `apiFetch` / Bearer; hook hydrate after successful login |
+| 3 | **3.3c** | Loading / saving UI so calendar is not empty before first `GET` |
+| 4 | **3.5** | Document LWW rules (hydrate vs offline edits, failed `PUT`) + adapter tests |
+| 5 | **3.3d** (optional, with 3.3c) | TanStack Query for `GET /health`, `GET /auth/session` only |
+| 6 | **Local gate** | `dev:stack`, `VITE_API_URL` in `web/.env.local`, login, CRUD events → see `events` in Mongo |
+| 7 | **First deployment** | Atlas → Render API → Pages build with `VITE_API_URL` + `WEB_ORIGINS` (below) |
+| 8 | **4.1** | PWA manifest / icons on HTTPS host |
+
+Historical **G2** order for calendar UI is done (2.1 → 2.2 → 2.2b → 2.2c; 2.3 next-event for v1). **2.4+** after v1 is live.
+
+### First deployment (web + API + database)
+
+GitHub Pages cannot run Express. Typical split: **static web** + **Render Web Service** + **MongoDB Atlas**. Details in `api/README.md`.
+
+1. **Atlas** — cluster, DB user, Network Access for the API host, `MONGODB_URI` with DB name in the path.
+2. **Render** — build from **repo root**: `npm ci && npm run build:api`; start: `npm run start:api`. Env: `MONGODB_URI`, `JWT_SECRET`, `AUTH_USERNAME`, `AUTH_PASSWORD` (or `AUTH_PASSWORD_HASH`), optional `JWT_EXPIRES_IN`, **`WEB_ORIGINS`** = Pages URL (comma-separated if several).
+3. **Smoke** — `GET https://<api>/health` → `{ "ok": true, "db": "up" }`; login + `GET /snapshot` with Bearer.
+4. **GitHub Pages** — enable workflow deploy when v1 gate passes; build `web` with secret **`VITE_API_URL=https://<api>`** (baked at build time). CI currently defers Pages until the app is usable.
+5. **Do not** use `AUTH_DISABLED` on a public API. Secrets only in host env / CI — never commit.
+
+Local preflight: `cp api/.env.example api/.env`, `web/.env.local` with `VITE_API_URL=http://localhost:3000`, `npm run dev:stack` (or `dev:all` if Mongo is already up).
 
 UI mockups are a starting visual base (Apple-like light/glass), not pixel-perfect — iterate with feedback.
 
@@ -66,7 +118,7 @@ Skeleton like Iron Man 2.0: workspaces, quality from day one, empty app shell.
 | **1.5** | _Skipped._ PWA base moved to **G4** — needs a hosted HTTPS app (iPhone Add to Home Screen). Desktop Chrome install is not a useful proxy. |
 | **1.6 Data contracts** ✅ | Domain types + thin **`localStorage`** adapter (one JSON document + version). Offline is a **backup path**: write a walk note without network, then push to Mongo when online — not a full multi-device/conflict product. At most ~two phones, not simultaneous. No RxDB / IndexedDB / TanStack Query / Redux in this slice (RxDB only if usage later outgrows localStorage). Entities: **`myDogs`** (always a list — owner has **several** dogs; never a singleton) · **`dogFriends`** (many) · **`events`** (`CalendarEvent`, not `Walk` / not DOM `Event`). `CalendarEvent.type`: `"walk"` \| `"training"` (extensible; default `"walk"`). Fields: id, dateTime (ISO), optional location, **`myDogIds[]`** + **`dogFriendIds[]`**, status planned/done, notes, takeaways, optional mood great/okay/tricky, createdAt/updatedAt. Notes live on the event; profiles aggregate events that include that dog. Same store interface later for the API client. |
 
-**Suggested start order:** 1.1 → 1.2 → 1.3 → 1.4 → **1.6** → 2.1 → **2.2 persist** → **3.3a** → **3.4a** → **3.3b** (snapshot HTTP with Bearer) → **3.4b** → **3.4c** → **3.3c** (3.3d with 3.3c) → 2.2b / **2.2c** / 2.3 data / 2.4 → **3.5** → G4 (PWA once the app is on HTTPS). Do not expose an unauthenticated snapshot on a public API.
+**Suggested start order (greenfield):** 1.1 → 1.2 → 1.3 → 1.4 → **1.6** → 2.1 → **2.2 persist** → **3.3a** → **3.4a** → **3.3b** (snapshot HTTP with Bearer) → **3.4b** → **3.4c** → **3.3c** (3.3d with 3.3c) → 2.2b / **2.2c** / 2.3 data / 2.4 → **3.5** → first deployment → G4 (PWA once the app is on HTTPS). **Current repo:** calendar + auth done → follow **v1 implementation order** above. Do not expose an unauthenticated snapshot on a public API.
 
 ### G2 — Core product (local-first UX)
 
@@ -81,7 +133,7 @@ Calendar visual polish (cells, gradient, tab bar) stays in 2.1 — do not reopen
 | **2.2 Event create (local)** ✅ | Create-form UI (`/calendar/new`, plus / day click). Save writes `createCalendarEvent` → `store.saveEvent`. Date+time → `dateTime` (local ISO). Default `type: "walk"`, `status: "planned"`. Location/notes from the form. Mock friends are not written to `dogFriendIds` (2.4). After Save → `/calendar`; occupancy from a live snapshot. Store stays **sync**. |
 | **2.2b Event edit** ✅ | Same screen, `/calendar/:eventId/edit`. Until **2.2c**: occupied day → earliest event on that day; plus / empty day stay create. Prefill from `store.load().events` by id. Missing id → back to calendar. Upsert via `saveEvent`. Edit: Delete (left) removes the event then returns to calendar; Save stays on the right. Create has no Delete. |
 | **2.2c Day preview** ✅ | Cell click → `/calendar/day/:date` (schedule + list toggle in header). Schedule: full 0–23 hour grid (scrollable, scroll focuses first event); one hour row per event block. Full height between header and tab bar. Empty day + Add; header plus → create with that date. Event tap → edit; list Edit / Delete inline (any date, including past). Calendar plus stays create. Replaces occupied→edit / empty→create. |
-| **2.3 Home** | Pack hub; next event / friends when there is data. Not a Today tab. **Next event** reads the store: soonest `dateTime` ≥ now (empty card if none). Friends carousel still mocks until 2.4. |
+| **2.3 Home** ✅ (v1) | Pack hub; not a Today tab. **Next event** reads the store: soonest `dateTime` ≥ now (empty card if none); tap through to edit. **v1:** enough for release. Friends carousel **disabled** until **2.4** (`isDisabledDogFriendSection`). |
 | **2.4 Dogs / Pack** | **My dogs** (plural) + friends list; create/edit; friend profile (traits, ratings). |
 | **2.5 Event log + Notes** | Post-event form (notes, takeaways, mood — walk-first); journal / history from profiles. |
 | **2.6 Desktop layout** | Secondary: sidebar/split (mockup F), last; do not block mobile. |
