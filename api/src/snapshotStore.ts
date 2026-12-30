@@ -1,21 +1,27 @@
 import { emptySnapshot, type CalendarSnapshot } from "./snapshot.js"
 
 export type SnapshotStore = {
-    load(): Promise<CalendarSnapshot>
-    save(snapshot: CalendarSnapshot): Promise<CalendarSnapshot>
+    load(ownerId: string): Promise<CalendarSnapshot>
+    save(
+        ownerId: string,
+        snapshot: CalendarSnapshot,
+    ): Promise<CalendarSnapshot>
 }
 
 export function createMemorySnapshotStore(): SnapshotStore {
-    let snapshot = emptySnapshot()
+    const byOwner = new Map<string, CalendarSnapshot>()
 
     return {
-        async load(): Promise<CalendarSnapshot> {
-            return snapshot
+        async load(ownerId: string): Promise<CalendarSnapshot> {
+            return byOwner.get(ownerId) ?? emptySnapshot()
         },
-        async save(next: CalendarSnapshot): Promise<CalendarSnapshot> {
-            snapshot = next
+        async save(
+            ownerId: string,
+            next: CalendarSnapshot,
+        ): Promise<CalendarSnapshot> {
+            byOwner.set(ownerId, next)
 
-            return snapshot
+            return next
         },
     }
 }

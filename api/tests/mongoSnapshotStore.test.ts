@@ -1,6 +1,8 @@
 import { MongoMemoryServer } from "mongodb-memory-server"
 import request from "supertest"
+import { OWNER_SUB } from "../src/auth/constants.js"
 import { createApp } from "../src/app.js"
+import { createTestAuthConfig } from "../src/auth/config.js"
 import { connectDb, disconnectDb, isDbConnected } from "../src/db/connect.js"
 import {
     createMongoSnapshotStore,
@@ -31,21 +33,22 @@ describe("mongo snapshot store", (): void => {
     it("loads an empty snapshot when nothing is stored", async (): Promise<void> => {
         const store = createMongoSnapshotStore()
 
-        expect(await store.load()).toEqual(emptySnapshot())
+        expect(await store.load(OWNER_SUB)).toEqual(emptySnapshot())
     })
 
     it("round-trips a snapshot through Mongo", async (): Promise<void> => {
         const store = createMongoSnapshotStore()
         const snapshot = sampleSnapshot()
 
-        expect(await store.save(snapshot)).toEqual(snapshot)
-        expect(await store.load()).toEqual(snapshot)
+        expect(await store.save(OWNER_SUB, snapshot)).toEqual(snapshot)
+        expect(await store.load(OWNER_SUB)).toEqual(snapshot)
     })
 
     it("exposes the snapshot over HTTP when the db is up", async (): Promise<void> => {
         const app = createApp({
             store: createMongoSnapshotStore(),
             isDbConnected,
+            auth: createTestAuthConfig(),
         })
         const snapshot = sampleSnapshot()
 

@@ -1,4 +1,7 @@
+import request from "supertest"
+import type { Express } from "express"
 import { createApp, type AppDeps } from "../src/app.js"
+import { createTestAuthConfig } from "../src/auth/config.js"
 import { createMemorySnapshotStore } from "../src/snapshotStore.js"
 import type { CalendarSnapshot } from "../src/snapshot.js"
 
@@ -6,8 +9,36 @@ export function createTestApp(overrides: Partial<AppDeps> = {}) {
     return createApp({
         store: createMemorySnapshotStore(),
         isDbConnected: (): boolean => false,
+        auth: createTestAuthConfig(),
         ...overrides,
     })
+}
+
+export function createAuthEnabledTestApp(overrides: Partial<AppDeps> = {}) {
+    return createTestApp({
+        auth: createTestAuthConfig({
+            disabled: false,
+            username: "julnik",
+            passwordPlain: "test-password",
+        }),
+        ...overrides,
+    })
+}
+
+export async function loginForToken(
+    app: Express,
+    username = "julnik",
+    password = "test-password",
+): Promise<string> {
+    const response = await request(app)
+        .post("/auth/login")
+        .send({ username, password })
+
+    if (response.status !== 200 || typeof response.body.token !== "string") 
+        throw new Error(`login failed: ${response.status} ${JSON.stringify(response.body)}`)
+    
+
+    return response.body.token as string
 }
 
 export function sampleSnapshot(): CalendarSnapshot {

@@ -1,3 +1,4 @@
+import { OWNER_SUB } from "../auth/constants.js"
 import {
     emptySnapshot,
     parseCalendarSnapshot,
@@ -6,30 +7,63 @@ import {
 import type { SnapshotStore } from "../snapshotStore.js"
 import { CALENDAR_DOCUMENT_ID, CalendarModel } from "./calendarModel.js"
 
+async function loadDocument(id: string): Promise<CalendarSnapshot | undefined> {
+    const doc = await CalendarModel.findById(id).lean().exec()
+
+    if (!doc)
+        return undefined
+
+    return (
+        parseCalendarSnapshot({
+            version: doc.version,
+            myDogs: doc.myDogs,
+            dogFriends: doc.dogFriends,
+            events: doc.events,
+        }) ?? undefined
+    )
+}
+
+async function migrateLegacyDefaultToOwner(): Promise<CalendarSnapshot | undefined> {
+    const legacy = await loadDocument(CALENDAR_DOCUMENT_ID)
+
+    if (!legacy)
+        return undefined
+
+    await CalendarModel.replaceOne(
+        { _id: OWNER_SUB },
+        {
+            _id: OWNER_SUB,
+            version: legacy.version,
+            myDogs: legacy.myDogs,
+            dogFriends: legacy.dogFriends,
+            events: legacy.events,
+        },
+        { upsert: true },
+    )
+    await CalendarModel.deleteOne({ _id: CALENDAR_DOCUMENT_ID })
+
+    return legacy
+}
+
 export function createMongoSnapshotStore(): SnapshotStore {
     return {
-        async load(): Promise<CalendarSnapshot> {
-            const doc = await CalendarModel.findById(CALENDAR_DOCUMENT_ID)
-                .lean()
-                .exec()
+        async load(ownerId: string): Promise<CalendarSnapshot> {
+            let snapshot = await loadDocument(ownerId)
 
-            if (!doc)
-                return emptySnapshot()
+            if (!snapshot && ownerId === OWNER_SUB) 
+                snapshot = await migrateLegacyDefaultToOwner()
+            
 
-            return (
-                parseCalendarSnapshot({
-                    version: doc.version,
-                    myDogs: doc.myDogs,
-                    dogFriends: doc.dogFriends,
-                    events: doc.events,
-                }) ?? emptySnapshot()
-            )
+            return snapshot ?? emptySnapshot()
         },
-        async save(snapshot: CalendarSnapshot): Promise<CalendarSnapshot> {
+        async save(
+            ownerId: string,
+            snapshot: CalendarSnapshot,
+        ): Promise<CalendarSnapshot> {
             await CalendarModel.replaceOne(
-                { _id: CALENDAR_DOCUMENT_ID },
+                { _id: ownerId },
                 {
-                    _id: CALENDAR_DOCUMENT_ID,
+                    _id: ownerId,
                     version: snapshot.version,
                     myDogs: snapshot.myDogs,
                     dogFriends: snapshot.dogFriends,

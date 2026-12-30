@@ -1,5 +1,6 @@
 import "dotenv/config"
 import { createApp } from "./app.js"
+import { loadAuthConfig } from "./auth/config.js"
 import { connectDb, isDbConnected } from "./db/connect.js"
 import { createMongoSnapshotStore } from "./db/mongoSnapshotStore.js"
 
@@ -19,9 +20,22 @@ try {
     process.exit(1)
 }
 
+let auth
+
+try {
+    auth = loadAuthConfig()
+} catch (error) {
+    console.error(
+        "@my-dog-calendar/api auth config error:",
+        error instanceof Error ? error.message : error,
+    )
+    process.exit(1)
+}
+
 const app = createApp({
     store: createMongoSnapshotStore(),
     isDbConnected,
+    auth,
 })
 
 app.listen(PORT, (): void => {
