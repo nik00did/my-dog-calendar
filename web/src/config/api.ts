@@ -1,24 +1,19 @@
-type ViteEnv = Record<string, string | undefined>
-
-function viteEnv(): ViteEnv {
-    const meta = import.meta as ImportMeta & {
-        env?: ViteEnv
-    }
-
-    return meta.env ?? {}
+/** Vite only inlines `import.meta.env.VITE_*` for static property access. */
+export function trimViteEnvValue(raw: string | undefined): string {
+    return typeof raw === "string" ? raw.trim() : ""
 }
 
-export function readViteEnv(
-    name: string,
-    env: ViteEnv = viteEnv(),
-): string {
-    const value = env[name]
+export function readViteApiUrl(): string {
+    if (typeof import.meta.env === "undefined")
+        return ""
 
-    return typeof value === "string" ? value.trim() : ""
+    return trimViteEnvValue(import.meta.env.VITE_API_URL)
 }
 
 const api = {
-    url: readViteEnv("VITE_API_URL"),
+    get url(): string {
+        return readViteApiUrl()
+    },
 }
 
 export default api
