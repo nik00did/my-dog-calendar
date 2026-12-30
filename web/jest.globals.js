@@ -18,3 +18,7 @@ Object.assign(globalThis, {
     it,
     jest,
 })
+
+if (typeof globalThis.fetch !== "function") 
+    globalThis.fetch = jest.fn()
+

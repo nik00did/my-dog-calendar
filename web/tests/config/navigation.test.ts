@@ -20,4 +20,9 @@ describe("app config", () => {
     it("exposes the local snapshot storage key", () => {
         expect(config.storage.key).toBe("my-dog-calendar.snapshot")
     })
+
+    it("exposes auth and API config keys", () => {
+        expect(config.auth.storageKey).toBe("my-dog-calendar.auth.token")
+        expect(config.api.url).toBe("")
+    })
 })

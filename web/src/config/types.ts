@@ -22,8 +22,18 @@ export type AppStorage = {
     key: string
 }
 
+export type AppAuth = {
+    storageKey: string
+}
+
+export type AppApi = {
+    url: string
+}
+
 export type AppConfig = {
     breakpoints: AppBreakpoints
     navigation: AppNavigation
     storage: AppStorage
+    auth: AppAuth
+    api: AppApi
 }

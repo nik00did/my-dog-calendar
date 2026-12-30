@@ -13,6 +13,7 @@ export default {
     moduleNameMapper: {
         "\\.(css)$": "<rootDir>/tests/styleMock.js",
         "^@src/config$": "<rootDir>/src/config/index.ts",
+        "^@src/config/api$": "<rootDir>/src/config/api.ts",
         "^@src/domain$": "<rootDir>/src/domain/index.ts",
         "^@src/storage$": "<rootDir>/src/storage/index.ts",
         "^@src/shared/utils$": "<rootDir>/src/shared/utils/index.ts",
@@ -34,6 +35,9 @@ export default {
             "<rootDir>/src/shared/ui/organisms/MonthCalendar/index.ts",
         "^@src/app/hooks/usePreferDesktopShell$":
             "<rootDir>/src/app/hooks/usePreferDesktopShell/index.ts",
+        "^@src/app/auth/RequireAuth$":
+            "<rootDir>/src/app/auth/RequireAuth.tsx",
+        "^@src/auth/(.*)$": "<rootDir>/src/auth/$1.ts",
         "^@src/(.*)\\.tsx$": "<rootDir>/src/$1.tsx",
         "^@src/(.*)\\.ts$": "<rootDir>/src/$1.ts",
         "^@src/(.*)$": "<rootDir>/src/$1/index.ts",
@@ -47,6 +51,7 @@ export default {
         "!src/main.tsx",
         "!src/vite-env.d.ts",
         "!src/**/types.ts",
+        "!src/auth/navigation.ts",
     ],
     coverageDirectory: "coverage",
     coverageProvider: "v8",

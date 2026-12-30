@@ -1,4 +1,4 @@
-export type TextInputType = "text" | "date" | "time"
+export type TextInputType = "text" | "date" | "time" | "password"
 
 export type TextInputProps = {
     label: string
@@ -8,4 +8,5 @@ export type TextInputProps = {
     name?: string
     placeholder?: string
     className?: string
+    autoComplete?: string
 }

@@ -12,6 +12,7 @@ function TextInput({
     name,
     placeholder,
     className,
+    autoComplete,
 }: TextInputProps) {
     const id = useId()
 
@@ -29,6 +30,7 @@ function TextInput({
                 name={name}
                 value={value}
                 placeholder={placeholder}
+                autoComplete={autoComplete}
                 onChange={(event) => onChange(event.target.value)}
             />
         </div>

@@ -10,6 +10,7 @@ function Text({
     children,
     className,
     id,
+    role,
 }: TextProps) {
     const classes = joinClassNames(
         styles.text,
@@ -20,7 +21,7 @@ function Text({
     )
 
     return (
-        <Component id={id} className={classes}>
+        <Component id={id} role={role} className={classes}>
             {children}
         </Component>
     )
