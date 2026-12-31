@@ -4,8 +4,10 @@ import type { CalendarEvent } from "@src/domain"
 import {
     useCalendarStore,
     useCalendarStoreRevision,
+    useSnapshotReady,
 } from "@src/app/providers/CalendarStoreProvider"
 import type { DayPreviewViewMode } from "@src/shared/ui/molecules/DayPreviewHeader"
+import LoadingState from "@src/shared/ui/molecules/LoadingState"
 import DayPreviewHeader from "@src/shared/ui/molecules/DayPreviewHeader"
 import EmptyDayPanel from "@src/shared/ui/molecules/EmptyDayPanel"
 import DayEventList from "@src/shared/ui/organisms/DayEventList"
@@ -16,6 +18,7 @@ import styles from "./DayPreviewScreen.module.css"
 function DayPreviewScreen() {
     const store = useCalendarStore()
     const dataRevision = useCalendarStoreRevision()
+    const snapshotReady = useSnapshotReady()
     const navigate = useNavigate()
     const { date: dateParam } = useParams()
     const isoDate = resolveDayParam(dateParam)
@@ -84,7 +87,9 @@ function DayPreviewScreen() {
                 />
             </div>
             <div className={styles.body}>
-                {empty ? (
+                {!snapshotReady ? (
+                    <LoadingState label="Loading day…" />
+                ) : empty ? (
                     <EmptyDayPanel showAdd onAdd={goCreate} />
                 ) : view === "schedule" ? (
                     <DayScheduleTimeline

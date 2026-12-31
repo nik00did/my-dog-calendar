@@ -4,10 +4,12 @@ import type { CalendarEvent } from "@src/domain"
 import {
     useCalendarStore,
     useCalendarStoreRevision,
+    useSnapshotReady,
 } from "@src/app/providers/CalendarStoreProvider"
 import Button from "@src/shared/ui/atoms/Button"
 import Icon from "@src/shared/ui/atoms/Icon"
 import Text from "@src/shared/ui/atoms/Text"
+import LoadingState from "@src/shared/ui/molecules/LoadingState"
 import MonthCalendar, { shiftMonth } from "@src/shared/ui/organisms/MonthCalendar"
 import { occupiedDaysFromEvents } from "./helpers.ts"
 import styles from "./CalendarScreen.module.css"
@@ -15,6 +17,7 @@ import styles from "./CalendarScreen.module.css"
 function CalendarScreen() {
     const store = useCalendarStore()
     const dataRevision = useCalendarStoreRevision()
+    const snapshotReady = useSnapshotReady()
     const navigate = useNavigate()
     const location = useLocation()
     const now = new Date()
@@ -59,23 +62,27 @@ function CalendarScreen() {
                     <Icon name="plus" />
                 </Button>
             </div>
-            <MonthCalendar
-                year={cursor.year}
-                month={cursor.month}
-                occupiedDays={occupiedDays}
-                selectedDate={selectedDate}
-                onSelectDay={handleSelectDay}
-                onPrevMonth={() => {
-                    setCursor((current) =>
-                        shiftMonth(current.year, current.month, -1),
-                    )
-                }}
-                onNextMonth={() => {
-                    setCursor((current) =>
-                        shiftMonth(current.year, current.month, 1),
-                    )
-                }}
-            />
+            {!snapshotReady ? (
+                <LoadingState label="Loading calendar…" />
+            ) : (
+                <MonthCalendar
+                    year={cursor.year}
+                    month={cursor.month}
+                    occupiedDays={occupiedDays}
+                    selectedDate={selectedDate}
+                    onSelectDay={handleSelectDay}
+                    onPrevMonth={() => {
+                        setCursor((current) =>
+                            shiftMonth(current.year, current.month, -1),
+                        )
+                    }}
+                    onNextMonth={() => {
+                        setCursor((current) =>
+                            shiftMonth(current.year, current.month, 1),
+                        )
+                    }}
+                />
+            )}
         </div>
     )
 }

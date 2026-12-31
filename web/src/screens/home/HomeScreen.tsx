@@ -4,12 +4,14 @@ import { nextUpcomingEvent, type CalendarSnapshot } from "@src/domain"
 import {
     useCalendarStore,
     useCalendarStoreRevision,
+    useSnapshotReady,
 } from "@src/app/providers/CalendarStoreProvider"
 import Avatar from "@src/shared/ui/atoms/Avatar"
 import Icon from "@src/shared/ui/atoms/Icon"
 import Text from "@src/shared/ui/atoms/Text"
 import AddressLink from "@src/shared/ui/molecules/AddressLink"
 import Carousel from "@src/shared/ui/molecules/Carousel"
+import LoadingState from "@src/shared/ui/molecules/LoadingState"
 import { MOCK_DOG_FRIENDS, isDisabledDogFriendSection } from "./constants.ts"
 import { nextEventCard } from "./helpers.ts"
 import styles from "./HomeScreen.module.css"
@@ -17,6 +19,7 @@ import styles from "./HomeScreen.module.css"
 function HomeScreen() {
     const store = useCalendarStore()
     const dataRevision = useCalendarStoreRevision()
+    const snapshotReady = useSnapshotReady()
     const navigate = useNavigate()
     const location = useLocation()
     const [snapshot, setSnapshot] = useState<CalendarSnapshot | undefined>()
@@ -43,7 +46,9 @@ function HomeScreen() {
                 Home
             </Text>
 
-            {card ? (
+            {!snapshotReady ? (
+                <LoadingState label="Loading calendar…" />
+            ) : card ? (
                 <section className={styles.card} aria-label={card.kindLabel}>
                     <span className={styles.chip}>
                         <Icon name="calendar" className={styles.chipIcon} />
@@ -85,7 +90,7 @@ function HomeScreen() {
                 </section>
             )}
 
-            {isDisabledDogFriendSection ? null : (
+            {snapshotReady && !isDisabledDogFriendSection ? (
                 <section className={styles.friends}>
                     <div className={styles.friendsHeader}>
                         <Text as="h2" size="lg" weight="semibold">
@@ -115,7 +120,7 @@ function HomeScreen() {
                         ))}
                     </Carousel>
                 </section>
-            )}
+            ) : null}
         </div>
     )
 }

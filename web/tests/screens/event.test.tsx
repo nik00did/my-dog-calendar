@@ -188,9 +188,11 @@ describe("EventFormScreen", () => {
         await user.type(screen.getByLabelText("Notes"), "Bring water")
         await user.click(screen.getByRole("button", { name: "Save" }))
 
-        expect(
-            screen.getByRole("heading", { name: "Calendar" }),
-        ).toBeInTheDocument()
+        await waitFor(() => {
+            expect(
+                screen.getByRole("heading", { name: "Calendar" }),
+            ).toBeInTheDocument()
+        })
         await waitFor(() => {
             expect(
                 screen

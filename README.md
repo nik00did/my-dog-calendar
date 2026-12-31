@@ -87,7 +87,7 @@ Finish **G3.3** client seam before production deploy; optional **G4.1** after st
 | --- | --- | --- |
 | 1 | **3.3a** ✅ | Async `CalendarStore`, single app-level instance — screens stop creating their own adapter |
 | 2 | **3.3b** ✅ | Hydrate + `PUT` via `apiFetch` / Bearer; hook after login; **apply the v1 LWW rules above** (do not GET-overwrite pending local) |
-| 3 | **3.3c** | Loading / saving UI so calendar is not empty before first `GET` |
+| 3 | **3.3c** ✅ | Loading / saving UI so calendar is not empty before first `GET` |
 | 4 | **3.5** | Write down those same LWW rules + adapter tests (failed `PUT`, hydrate vs pending local). Do not invent new behavior |
 | 5 | **3.3d** (optional, with 3.3c) | TanStack Query for `GET /health`, `GET /auth/session` **indicators only** — must not gate `RequireAuth` |
 | 6 | **Local gate** | `dev:stack`, `VITE_API_URL` in `web/.env.local`, login, CRUD events → see `events` in Mongo |
@@ -157,7 +157,7 @@ Stub `api/` → a real backend. Frontend stays on **localStorage** until the cli
 | **3.2 Express + Mongo** ✅ | Playbook path: in-memory → Mongo → CORS → Render + Atlas. |
 | **3.3a Async store port** ✅ | `CalendarStore` methods return `Promise`. localStorage adapter wraps sync in `Promise.resolve`. One app-level store; screens do not construct the adapter themselves. |
 | **3.3b Snapshot HTTP** ✅ | `config.api.url` from `VITE_API_URL`. GET/PUT `/snapshot` through the same store interface. UI reads **localStorage** only. Online: GET hydrates local **only when nothing is pending**; pending local → PUT first, GET does not overwrite. Save writes local then PUTs the whole document. Failed PUT → keep local, retry later. Offline: local only. Browser never talks to Atlas. |
-| **3.3c Loading UI** | Spinner atom. Calendar shows loading while the snapshot hydrates; create form shows saving. Empty occupancy until load resolves. |
+| **3.3c Loading UI** ✅ | Spinner atom + LoadingState molecule. Calendar shows loading while the snapshot hydrates; create form shows saving. Empty occupancy until load resolves. |
 | **3.3d Health (Query)** | **TanStack Query** only for non-domain HTTP (`GET /health`, `GET /auth/session`, etc.) — not a second cache of dogs/events. Can run with 3.3c. Optional. **Must not gate the shell:** `RequireAuth` stays on local JWT `exp`. Network failure on `/auth/session` must not force `/login`. |
 | **3.4a JWT auth (API)** ✅ | Env: `JWT_SECRET`, `JWT_EXPIRES_IN`, `AUTH_USERNAME`, `AUTH_PASSWORD` or `AUTH_PASSWORD_HASH`. Optional `AUTH_DISABLED` for local only. `POST /auth/login` → JWT; `GET /auth/session` (Bearer). Middleware on `GET`/`PUT /snapshot` when auth is on. Calendar Mongo `_id` = JWT `sub` (single owner id, e.g. `owner`), not `"default"`. Migrate existing `default` doc once if needed. Tests: login + 401/200 on snapshot. Deps: `jsonwebtoken`, bcrypt. |
 | **3.4b Login UI (web)** ✅ | Route `/login` outside tab shell (`light-glass`, `TextInput` + `password`, `Button`). `web/src/auth/`: token storage (`config.auth.storageKey`), `login()`, `Authorization` helper for API calls. On success → `from` query or `/`. Extend `TextInput` type with `password`. Tests: form + token persistence. |

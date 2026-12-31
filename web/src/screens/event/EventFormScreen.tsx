@@ -6,13 +6,17 @@ import {
     type CalendarEvent,
     type CalendarEventType,
 } from "@src/domain"
-import { useCalendarStore } from "@src/app/providers/CalendarStoreProvider"
+import {
+    useCalendarStore,
+    useSnapshotReady,
+} from "@src/app/providers/CalendarStoreProvider"
 import Button from "@src/shared/ui/atoms/Button"
 import Icon from "@src/shared/ui/atoms/Icon"
 import Select from "@src/shared/ui/atoms/Select"
 import Text from "@src/shared/ui/atoms/Text"
 import TextArea from "@src/shared/ui/atoms/TextArea"
 import TextInput from "@src/shared/ui/atoms/TextInput"
+import LoadingState from "@src/shared/ui/molecules/LoadingState"
 import SegmentedControl from "@src/shared/ui/molecules/SegmentedControl"
 import {
     DEFAULT_EVENT_DURATION,
@@ -51,6 +55,7 @@ function initialFormValues(
 
 function EventFormScreen() {
     const store = useCalendarStore()
+    const snapshotReady = useSnapshotReady()
     const navigate = useNavigate()
     const { eventId } = useParams()
     const [searchParams] = useSearchParams()
@@ -66,6 +71,7 @@ function EventFormScreen() {
     const [location, setLocation] = useState(initial.location)
     const [locationLink, setLocationLink] = useState(initial.locationLink)
     const [notes, setNotes] = useState(initial.notes)
+    const [saving, setSaving] = useState(false)
 
     useEffect(() => {
         if (!eventId) {
@@ -124,6 +130,8 @@ function EventFormScreen() {
             notes: optionalText(notes),
         }
 
+        setSaving(true)
+
         const save = existing
             ? store.saveEvent({
                 ...existing,
@@ -132,19 +140,28 @@ function EventFormScreen() {
             })
             : store.saveEvent(createCalendarEvent(next))
 
-        void save.then(() => {
-            navigate("/calendar")
-        })
+        void save
+            .then(() => {
+                navigate("/calendar")
+            })
+            .finally(() => {
+                setSaving(false)
+            })
     }
 
     function handleDelete(id: string) {
+        setSaving(true)
+
         void store.removeEvent(id).then(() => {
             navigate("/calendar")
         })
     }
 
+    if (!snapshotReady)
+        return <LoadingState label="Loading calendar…" />
+
     if (eventId && !editResolved)
-        return null
+        return <LoadingState label="Loading event…" />
 
     if (eventId && editResolved && !existing)
         return null
@@ -244,13 +261,18 @@ function EventFormScreen() {
                             type="button"
                             variant="ghost"
                             className={styles.delete}
+                            disabled={saving}
                             onClick={() => handleDelete(existing.id)}
                         >
                             Delete
                         </Button>
                     ) : null}
-                    <Button type="submit" className={styles.save}>
-                        Save
+                    <Button
+                        type="submit"
+                        className={styles.save}
+                        disabled={saving}
+                    >
+                        {saving ? "Saving…" : "Save"}
                     </Button>
                 </div>
             </form>

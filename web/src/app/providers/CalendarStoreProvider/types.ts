@@ -9,4 +9,6 @@ export type CalendarStoreProviderProps = {
 export type CalendarStoreContextValue = {
     store: CalendarStore
     revision: number
+    snapshotReady: boolean
+    ensureSnapshotHydrated: () => Promise<void>
 }
