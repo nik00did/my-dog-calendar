@@ -88,7 +88,7 @@ Finish **G3.3** client seam before production deploy; optional **G4.1** after st
 | 1 | **3.3a** ✅ | Async `CalendarStore`, single app-level instance — screens stop creating their own adapter |
 | 2 | **3.3b** ✅ | Hydrate + `PUT` via `apiFetch` / Bearer; hook after login; **apply the v1 LWW rules above** (do not GET-overwrite pending local) |
 | 3 | **3.3c** ✅ | Loading / saving UI so calendar is not empty before first `GET` |
-| 4 | **3.5** | Write down those same LWW rules + adapter tests (failed `PUT`, hydrate vs pending local). Do not invent new behavior |
+| 4 | **3.5** ✅ | Write down those same LWW rules + adapter tests (failed `PUT`, hydrate vs pending local). Do not invent new behavior |
 | 5 | **3.3d** (optional, with 3.3c) | TanStack Query for `GET /health`, `GET /auth/session` **indicators only** — must not gate `RequireAuth` |
 | 6 | **Local gate** | `dev:stack`, `VITE_API_URL` in `web/.env.local`, login, CRUD events → see `events` in Mongo |
 | 7 | **First deployment** | Atlas → Render API → Pages build with `VITE_API_URL` + `WEB_ORIGINS` (below) |
@@ -162,7 +162,7 @@ Stub `api/` → a real backend. Frontend stays on **localStorage** until the cli
 | **3.4a JWT auth (API)** ✅ | Env: `JWT_SECRET`, `JWT_EXPIRES_IN`, `AUTH_USERNAME`, `AUTH_PASSWORD` or `AUTH_PASSWORD_HASH`. Optional `AUTH_DISABLED` for local only. `POST /auth/login` → JWT; `GET /auth/session` (Bearer). Middleware on `GET`/`PUT /snapshot` when auth is on. Calendar Mongo `_id` = JWT `sub` (single owner id, e.g. `owner`), not `"default"`. Migrate existing `default` doc once if needed. Tests: login + 401/200 on snapshot. Deps: `jsonwebtoken`, bcrypt. |
 | **3.4b Login UI (web)** ✅ | Route `/login` outside tab shell (`light-glass`, `TextInput` + `password`, `Button`). `web/src/auth/`: token storage (`config.auth.storageKey`), `login()`, `Authorization` helper for API calls. On success → `from` query or `/`. Extend `TextInput` type with `password`. Tests: form + token persistence. |
 | **3.4c Auth + sync seam** ✅ | When `VITE_API_URL` is set: `RequireAuth` around main shell; client checks JWT `exp`; missing/expired token → `/login`. Shared HTTP helper: `401` → clear token + redirect `/login`. No manual logout button yet. Snapshot Bearer wiring lands in **3.3b**. **`GET /auth/session` (3.3d) is optional UI/health — not the session gate.** Valid local JWT → enter the app without network. |
-| **3.5 Sync minimal** | Tests + short write-up of the v1 LWW rules from **Minimal sync** / **3.3b** (hydrate vs pending local, failed PUT). Last-write-wins when asked; not simultaneous editing. No social network. RxDB/IndexedDB only if localStorage later proves too small (photos, many devices). |
+| **3.5 Sync minimal** ✅ | Tests + short write-up of the v1 LWW rules from **Minimal sync** / **3.3b** (hydrate vs pending local, failed PUT). Documented in `.cursor/architecture.md` (storage / v1 snapshot sync); adapter tests in `web/tests/storage/syncPending.test.ts` and `syncingCalendarStore.test.ts`. Last-write-wins when asked; not simultaneous editing. No social network. RxDB/IndexedDB only if localStorage later proves too small (photos, many devices). |
 
 ### G4 — PWA
 

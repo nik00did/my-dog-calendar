@@ -1,3 +1,7 @@
+/**
+ * Local-first snapshot sync (v1 LWW). Product rules: README «Minimal sync»;
+ * architecture notes under `storage/` in `.cursor/architecture.md`.
+ */
 import type { CalendarEvent, CalendarSnapshot, DogFriend, MyDog } from "@src/domain"
 import {
     fetchRemoteSnapshot as defaultFetchRemoteSnapshot,
