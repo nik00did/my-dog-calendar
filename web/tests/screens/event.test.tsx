@@ -387,9 +387,11 @@ describe("EventFormScreen", () => {
 
         await user.click(screen.getByRole("button", { name: "Delete" }))
 
-        expect(
-            screen.getByRole("heading", { name: "Calendar" }),
-        ).toBeInTheDocument()
+        await waitFor(() => {
+            expect(
+                screen.getByRole("heading", { name: "Calendar" }),
+            ).toBeInTheDocument()
+        })
         expect((await createLocalStorageCalendarStore().load()).events).toEqual(
             [],
         )
