@@ -1,14 +1,19 @@
+import {
+    resolveAppUrl,
+    stripRouterBasename,
+} from "@src/routing"
 import { apiBaseUrl, loginRedirectPath } from "./helpers.ts"
 import { assignWindowLocation } from "./navigation.ts"
 import { clearAuthToken, getAuthToken } from "./tokenStorage.ts"
 
 export function redirectToLoginAfterUnauthorized(): void {
     clearAuthToken()
-    const from =
-        window.location.pathname + window.location.search
+    const from = stripRouterBasename(
+        window.location.pathname + window.location.search,
+    )
     const target = loginRedirectPath(from)
 
-    assignWindowLocation(target)
+    assignWindowLocation(resolveAppUrl(target))
 }
 
 export async function apiFetch(
