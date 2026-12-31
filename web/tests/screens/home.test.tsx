@@ -1,8 +1,8 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
-import ThemeProvider from "@src/app/providers/ThemeProvider"
 import AppRouter from "@src/app/router"
+import { AppProviders } from "../helpers/appProviders.tsx"
 import {
     createCalendarEvent,
     createDogFriend,
@@ -28,11 +28,11 @@ function renderHome() {
     mockMatchMedia(false)
 
     return render(
-        <ThemeProvider>
+        <AppProviders>
             <MemoryRouter initialEntries={["/"]}>
                 <AppRouter />
             </MemoryRouter>
-        </ThemeProvider>,
+        </AppProviders>,
     )
 }
 
@@ -141,17 +141,19 @@ describe("HomeScreen", () => {
         localStorage.clear()
     })
 
-    it("shows an empty next-event card when nothing is upcoming", () => {
+    it("shows an empty next-event card when nothing is upcoming", async () => {
         const past = new Date()
         past.setHours(past.getHours() - 1)
 
-        createLocalStorageCalendarStore().saveEvent(
+        await createLocalStorageCalendarStore().saveEvent(
             createCalendarEvent({ dateTime: past.toISOString() }),
         )
         renderHome()
 
         expect(screen.getByRole("heading", { name: "Home" })).toBeInTheDocument()
-        expect(screen.getByText("No upcoming events")).toBeInTheDocument()
+        await waitFor(() => {
+            expect(screen.getByText("No upcoming events")).toBeInTheDocument()
+        })
         expect(
             screen.queryByRole("button", { name: "Edit event" }),
         ).not.toBeInTheDocument()
@@ -196,20 +198,22 @@ describe("HomeScreen", () => {
             location: "Riverside Park",
         })
 
-        store.saveEvent(
+        await store.saveEvent(
             createCalendarEvent({
                 dateTime: later.toISOString(),
                 type: "training",
             }),
         )
-        store.saveEvent(saved)
+        await store.saveEvent(saved)
         renderHome()
 
-        const card = nextEventCard(saved, store.load())
+        const card = nextEventCard(saved, await store.load())
 
-        expect(
-            screen.getByRole("region", { name: card.kindLabel }),
-        ).toBeInTheDocument()
+        await waitFor(() => {
+            expect(
+                screen.getByRole("region", { name: card.kindLabel }),
+            ).toBeInTheDocument()
+        })
         expect(screen.getByText(card.whenLabel)).toBeInTheDocument()
         expect(screen.getByText(card.time)).toBeInTheDocument()
         expect(screen.getByText(card.location!.label)).toBeInTheDocument()
@@ -221,16 +225,18 @@ describe("HomeScreen", () => {
         expect(
             screen.getByRole("heading", { name: "Edit event" }),
         ).toBeInTheDocument()
-        expect(screen.getByLabelText("Location name")).toHaveValue(
-            "Riverside Park",
-        )
+        await waitFor(() => {
+            expect(screen.getByLabelText("Location name")).toHaveValue(
+                "Riverside Park",
+            )
+        })
     })
 
-    it("renders the location name as an external link when a link is saved", () => {
+    it("renders the location name as an external link when a link is saved", async () => {
         const soon = new Date()
         soon.setHours(soon.getHours() + 1, 0, 0, 0)
 
-        createLocalStorageCalendarStore().saveEvent(
+        await createLocalStorageCalendarStore().saveEvent(
             createCalendarEvent({
                 dateTime: soon.toISOString(),
                 location: "Riverside Park",
@@ -239,18 +245,18 @@ describe("HomeScreen", () => {
         )
         renderHome()
 
-        const link = screen.getByRole("link", { name: "Riverside Park" })
+        const link = await screen.findByRole("link", { name: "Riverside Park" })
 
         expect(link).toHaveAttribute("href", "https://maps.example/riverside")
         expect(link).toHaveAttribute("target", "_blank")
         expect(link).toHaveAttribute("rel", "noopener noreferrer")
     })
 
-    it("omits location when the next event has none", () => {
+    it("omits location when the next event has none", async () => {
         const soon = new Date()
         soon.setHours(soon.getHours() + 1, 0, 0, 0)
 
-        createLocalStorageCalendarStore().saveEvent(
+        await createLocalStorageCalendarStore().saveEvent(
             createCalendarEvent({
                 dateTime: soon.toISOString(),
                 type: "training",
@@ -259,7 +265,7 @@ describe("HomeScreen", () => {
         renderHome()
 
         expect(
-            screen.getByRole("region", { name: "Next training" }),
+            await screen.findByRole("region", { name: "Next training" }),
         ).toBeInTheDocument()
         expect(screen.queryByText("Riverside Park")).not.toBeInTheDocument()
         expect(screen.getByText("No dogs selected")).toBeInTheDocument()

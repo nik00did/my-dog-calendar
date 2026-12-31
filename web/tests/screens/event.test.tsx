@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
-import ThemeProvider from "@src/app/providers/ThemeProvider"
 import AppRouter from "@src/app/router"
+import { AppProviders } from "../helpers/appProviders.tsx"
 import { createCalendarEvent } from "@src/domain"
 import { DEFAULT_EVENT_TIME } from "@src/screens/event/constants.ts"
 import {
@@ -24,11 +24,11 @@ function renderApp(path: string) {
     mockMatchMedia(false)
 
     return render(
-        <ThemeProvider>
+        <AppProviders>
             <MemoryRouter initialEntries={[path]}>
                 <AppRouter />
             </MemoryRouter>
-        </ThemeProvider>,
+        </AppProviders>,
     )
 }
 
@@ -191,13 +191,15 @@ describe("EventFormScreen", () => {
         expect(
             screen.getByRole("heading", { name: "Calendar" }),
         ).toBeInTheDocument()
-        expect(
-            screen
-                .getByRole("gridcell", { current: "date" })
-                .querySelector("[data-kind=walk]"),
-        ).toBeTruthy()
+        await waitFor(() => {
+            expect(
+                screen
+                    .getByRole("gridcell", { current: "date" })
+                    .querySelector("[data-kind=walk]"),
+            ).toBeTruthy()
+        })
 
-        const saved = createLocalStorageCalendarStore().load().events[0]
+        const saved = (await createLocalStorageCalendarStore().load()).events[0]
 
         expect(saved).toMatchObject({
             type: "walk",
@@ -217,13 +219,15 @@ describe("EventFormScreen", () => {
         await user.click(screen.getByRole("radio", { name: "Training" }))
         await user.click(screen.getByRole("button", { name: "Save" }))
 
-        expect(
-            screen
-                .getByRole("gridcell", { current: "date" })
-                .querySelector("[data-kind=training]"),
-        ).toBeTruthy()
+        await waitFor(() => {
+            expect(
+                screen
+                    .getByRole("gridcell", { current: "date" })
+                    .querySelector("[data-kind=training]"),
+            ).toBeTruthy()
+        })
 
-        const saved = createLocalStorageCalendarStore().load().events[0]
+        const saved = (await createLocalStorageCalendarStore().load()).events[0]
 
         expect(saved.type).toBe("training")
         expect(saved.durationMinutes).toBe(60)
@@ -245,7 +249,7 @@ describe("EventFormScreen", () => {
         })
         await user.click(screen.getByRole("button", { name: "Save" }))
 
-        const saved = createLocalStorageCalendarStore().load().events[0]
+        const saved = (await createLocalStorageCalendarStore().load()).events[0]
 
         expect(saved.durationMinutes).toBe(90)
         expect(saved.travelMinutes).toBe(30)
@@ -264,7 +268,7 @@ describe("EventFormScreen", () => {
             notes: "Bring water",
         })
 
-        store.saveEvent(saved)
+        await store.saveEvent(saved)
         renderApp("/calendar")
 
         await user.click(screen.getByRole("gridcell", { current: "date" }))
@@ -273,10 +277,12 @@ describe("EventFormScreen", () => {
         expect(
             screen.getByRole("heading", { name: "Edit event" }),
         ).toBeInTheDocument()
+        await waitFor(() => {
+            expect(screen.getByLabelText("Travel time")).toHaveValue("00:15")
+        })
         expect(screen.getByLabelText("Date")).toHaveValue(localDateKey(when))
         expect(screen.getByLabelText("Time")).toHaveValue("10:00")
         expect(screen.getByLabelText("Duration")).toHaveValue("01:00")
-        expect(screen.getByLabelText("Travel time")).toHaveValue("00:15")
         expect(screen.getByLabelText("Location name")).toHaveValue(
             "Riverside Park",
         )
@@ -291,7 +297,7 @@ describe("EventFormScreen", () => {
         await user.click(screen.getByRole("radio", { name: "Training" }))
         await user.click(screen.getByRole("button", { name: "Save" }))
 
-        const updated = createLocalStorageCalendarStore().load().events
+        const updated = (await createLocalStorageCalendarStore().load()).events
 
         expect(updated).toHaveLength(1)
         expect(updated[0]).toMatchObject({
@@ -301,11 +307,13 @@ describe("EventFormScreen", () => {
             notes: "Bring water",
             createdAt: saved.createdAt,
         })
-        expect(
-            screen
-                .getByRole("gridcell", { current: "date" })
-                .querySelector("[data-kind=training]"),
-        ).toBeTruthy()
+        await waitFor(() => {
+            expect(
+                screen
+                    .getByRole("gridcell", { current: "date" })
+                    .querySelector("[data-kind=training]"),
+            ).toBeTruthy()
+        })
     })
 
     it("lists every event on day preview when a day has more than one", async () => {
@@ -316,13 +324,13 @@ describe("EventFormScreen", () => {
         const earlier = new Date()
         earlier.setHours(8, 30, 0, 0)
 
-        store.saveEvent(
+        await store.saveEvent(
             createCalendarEvent({
                 dateTime: later.toISOString(),
                 location: "Later park",
             }),
         )
-        store.saveEvent(
+        await store.saveEvent(
             createCalendarEvent({
                 dateTime: earlier.toISOString(),
                 type: "training",
@@ -349,7 +357,7 @@ describe("EventFormScreen", () => {
         const when = new Date()
         when.setHours(10, 0, 0, 0)
 
-        store.saveEvent(createCalendarEvent({ dateTime: when.toISOString() }))
+        await store.saveEvent(createCalendarEvent({ dateTime: when.toISOString() }))
         renderApp("/calendar")
 
         await user.click(screen.getByRole("button", { name: "Add event" }))
@@ -369,10 +377,10 @@ describe("EventFormScreen", () => {
         when.setHours(10, 0, 0, 0)
         const saved = createCalendarEvent({ dateTime: when.toISOString() })
 
-        store.saveEvent(saved)
+        await store.saveEvent(saved)
         renderApp(`/calendar/${saved.id}/edit`)
         expect(
-            screen.getByRole("button", { name: "Delete" }),
+            await screen.findByRole("button", { name: "Delete" }),
         ).toBeInTheDocument()
 
         await user.click(screen.getByRole("button", { name: "Delete" }))
@@ -380,12 +388,16 @@ describe("EventFormScreen", () => {
         expect(
             screen.getByRole("heading", { name: "Calendar" }),
         ).toBeInTheDocument()
-        expect(createLocalStorageCalendarStore().load().events).toEqual([])
-        expect(
-            screen
-                .getByRole("gridcell", { current: "date" })
-                .querySelector("[data-kind=walk]"),
-        ).toBeNull()
+        expect((await createLocalStorageCalendarStore().load()).events).toEqual(
+            [],
+        )
+        await waitFor(() => {
+            expect(
+                screen
+                    .getByRole("gridcell", { current: "date" })
+                    .querySelector("[data-kind=walk]"),
+            ).toBeNull()
+        })
     })
 
     it("returns to the calendar when the event id is missing", async () => {
@@ -421,7 +433,7 @@ describe("EventFormScreen", () => {
         )
         await user.click(screen.getByRole("button", { name: "Save" }))
 
-        const saved = createLocalStorageCalendarStore().load().events[0]
+        const saved = (await createLocalStorageCalendarStore().load()).events[0]
 
         expect(saved.locationLink).toBe("https://maps.example/park")
     })

@@ -1,8 +1,8 @@
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
-import ThemeProvider from "@src/app/providers/ThemeProvider"
 import AppRouter from "@src/app/router"
+import { AppProviders } from "../helpers/appProviders.tsx"
 import { createCalendarEvent } from "@src/domain"
 import {
     eventsOnDay,
@@ -16,11 +16,11 @@ function renderApp(path: string) {
     mockMatchMedia(false)
 
     return render(
-        <ThemeProvider>
+        <AppProviders>
             <MemoryRouter initialEntries={[path]}>
                 <AppRouter />
             </MemoryRouter>
-        </ThemeProvider>,
+        </AppProviders>,
     )
 }
 
@@ -54,7 +54,7 @@ describe("DayPreviewScreen", () => {
         const today = localDateKey(new Date())
         const when = new Date()
         when.setHours(10, 0, 0, 0)
-        createLocalStorageCalendarStore().saveEvent(
+        await createLocalStorageCalendarStore().saveEvent(
             createCalendarEvent({
                 dateTime: when.toISOString(),
                 location: "Riverside Park",
@@ -67,7 +67,7 @@ describe("DayPreviewScreen", () => {
         expect(
             screen.getByRole("heading", { name: formatDayTitle(today) }),
         ).toBeInTheDocument()
-        expect(screen.getByText("1 event")).toBeInTheDocument()
+        expect(await screen.findByText("1 event")).toBeInTheDocument()
         expect(screen.getByText("Walk")).toBeInTheDocument()
         expect(screen.getByText("Riverside Park")).toBeInTheDocument()
         expect(
@@ -80,7 +80,7 @@ describe("DayPreviewScreen", () => {
         const when = new Date()
         when.setHours(10, 0, 0, 0)
 
-        createLocalStorageCalendarStore().saveEvent(
+        await createLocalStorageCalendarStore().saveEvent(
             createCalendarEvent({
                 dateTime: when.toISOString(),
                 location: "Riverside Park",
@@ -100,7 +100,7 @@ describe("DayPreviewScreen", () => {
         const user = userEvent.setup()
         const when = new Date()
         when.setHours(10, 0, 0, 0)
-        createLocalStorageCalendarStore().saveEvent(
+        await createLocalStorageCalendarStore().saveEvent(
             createCalendarEvent({
                 dateTime: when.toISOString(),
                 location: "Riverside Park",
@@ -120,7 +120,7 @@ describe("DayPreviewScreen", () => {
         const when = new Date()
         when.setHours(10, 0, 0, 0)
 
-        createLocalStorageCalendarStore().saveEvent(
+        await createLocalStorageCalendarStore().saveEvent(
             createCalendarEvent({ dateTime: when.toISOString() }),
         )
         renderApp(`/calendar/day/${localDateKey(when)}`)
@@ -141,7 +141,7 @@ describe("DayPreviewScreen", () => {
         const when = new Date()
         when.setHours(10, 0, 0, 0)
 
-        createLocalStorageCalendarStore().saveEvent(
+        await createLocalStorageCalendarStore().saveEvent(
             createCalendarEvent({
                 dateTime: when.toISOString(),
                 location: "Lake",
@@ -150,13 +150,15 @@ describe("DayPreviewScreen", () => {
 
         renderApp(`/calendar/day/${localDateKey(when)}`)
 
-        expect(screen.getByText("1 event")).toBeInTheDocument()
+        expect(await screen.findByText("1 event")).toBeInTheDocument()
         expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument()
 
         await user.click(screen.getByRole("button", { name: "Delete" }))
 
-        expect(screen.getByText("No events this day")).toBeInTheDocument()
-        expect(createLocalStorageCalendarStore().load().events).toEqual([])
+        expect(await screen.findByText("No events this day")).toBeInTheDocument()
+        expect((await createLocalStorageCalendarStore().load()).events).toEqual(
+            [],
+        )
     })
 
     it("shows add actions on a past day", async () => {
@@ -184,11 +186,12 @@ describe("DayPreviewScreen", () => {
         const when = new Date()
         when.setHours(10, 0, 0, 0)
 
-        createLocalStorageCalendarStore().saveEvent(
+        await createLocalStorageCalendarStore().saveEvent(
             createCalendarEvent({ dateTime: when.toISOString() }),
         )
         renderApp(`/calendar/day/${iso}`)
 
+        await screen.findByText("1 event")
         await user.click(screen.getByRole("button", { name: "Add event" }))
 
         expect(
@@ -202,7 +205,7 @@ describe("DayPreviewScreen", () => {
         const when = new Date()
         when.setHours(11, 0, 0, 0)
 
-        createLocalStorageCalendarStore().saveEvent(
+        await createLocalStorageCalendarStore().saveEvent(
             createCalendarEvent({
                 dateTime: when.toISOString(),
                 type: "training",
@@ -211,7 +214,7 @@ describe("DayPreviewScreen", () => {
 
         renderApp(`/calendar/day/${localDateKey(when)}`)
 
-        expect(screen.getByText("Training")).toBeInTheDocument()
+        expect(await screen.findByText("Training")).toBeInTheDocument()
         expect(screen.queryByText("Riverside Park")).not.toBeInTheDocument()
 
         await user.click(screen.getByRole("button", { name: "Show schedule" }))
@@ -221,7 +224,7 @@ describe("DayPreviewScreen", () => {
     it("shows edit actions for events on a past day", async () => {
         const store = createLocalStorageCalendarStore()
 
-        store.saveEvent(
+        await store.saveEvent(
             createCalendarEvent({
                 dateTime: new Date(2020, 0, 15, 10).toISOString(),
                 location: "Old park",
@@ -230,7 +233,7 @@ describe("DayPreviewScreen", () => {
 
         renderApp("/calendar/day/2020-01-15")
 
-        expect(screen.getByText("Walk")).toBeInTheDocument()
+        expect(await screen.findByText("Walk")).toBeInTheDocument()
         expect(screen.getByText("Old park")).toBeInTheDocument()
         expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument()
         expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument()
@@ -241,7 +244,7 @@ describe("DayPreviewScreen", () => {
         const when = new Date()
         when.setHours(10, 0, 0, 0)
 
-        createLocalStorageCalendarStore().saveEvent(
+        await createLocalStorageCalendarStore().saveEvent(
             createCalendarEvent({
                 dateTime: when.toISOString(),
                 location: "Riverside Park",
@@ -262,7 +265,7 @@ describe("DayPreviewScreen", () => {
     it("opens edit from schedule mode on a past day", async () => {
         const user = userEvent.setup()
 
-        createLocalStorageCalendarStore().saveEvent(
+        await createLocalStorageCalendarStore().saveEvent(
             createCalendarEvent({
                 dateTime: new Date(2020, 0, 15, 10).toISOString(),
                 location: "Old park",

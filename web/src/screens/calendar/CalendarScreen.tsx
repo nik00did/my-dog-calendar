@@ -1,24 +1,40 @@
-import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useEffect, useState } from "react"
+import { useLocation, useNavigate } from "react-router-dom"
+import type { CalendarEvent } from "@src/domain"
+import { useCalendarStore } from "@src/app/providers/CalendarStoreProvider"
 import Button from "@src/shared/ui/atoms/Button"
 import Icon from "@src/shared/ui/atoms/Icon"
 import Text from "@src/shared/ui/atoms/Text"
 import MonthCalendar, { shiftMonth } from "@src/shared/ui/organisms/MonthCalendar"
-import { createLocalStorageCalendarStore } from "@src/storage"
 import { occupiedDaysFromEvents } from "./helpers.ts"
 import styles from "./CalendarScreen.module.css"
 
-const store = createLocalStorageCalendarStore()
-
 function CalendarScreen() {
+    const store = useCalendarStore()
     const navigate = useNavigate()
+    const location = useLocation()
     const now = new Date()
     const [cursor, setCursor] = useState({
         year: now.getFullYear(),
         month: now.getMonth(),
     })
     const [selectedDate, setSelectedDate] = useState<string>()
-    const occupiedDays = occupiedDaysFromEvents(store.load().events)
+    const [events, setEvents] = useState<CalendarEvent[]>([])
+
+    useEffect(() => {
+        let cancelled = false
+
+        void store.load().then((snapshot) => {
+            if (!cancelled)
+                setEvents(snapshot.events)
+        })
+
+        return () => {
+            cancelled = true
+        }
+    }, [store, location.key])
+
+    const occupiedDays = occupiedDaysFromEvents(events)
 
     function handleSelectDay(isoDate: string) {
         setSelectedDate(isoDate)

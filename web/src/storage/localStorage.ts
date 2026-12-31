@@ -32,55 +32,67 @@ export function createLocalStorageCalendarStore(
 ): CalendarStore {
     return {
         load() {
-            return readSnapshot(storage, key)
+            return Promise.resolve(readSnapshot(storage, key))
         },
         saveMyDog(dog: MyDog) {
             const snapshot = readSnapshot(storage, key)
 
-            return writeSnapshot(storage, key, {
-                ...snapshot,
-                myDogs: upsertById(snapshot.myDogs, dog),
-            })
+            return Promise.resolve(
+                writeSnapshot(storage, key, {
+                    ...snapshot,
+                    myDogs: upsertById(snapshot.myDogs, dog),
+                }),
+            )
         },
         removeMyDog(id: string) {
             const snapshot = readSnapshot(storage, key)
 
-            return writeSnapshot(storage, key, {
-                ...snapshot,
-                myDogs: removeById(snapshot.myDogs, id),
-            })
+            return Promise.resolve(
+                writeSnapshot(storage, key, {
+                    ...snapshot,
+                    myDogs: removeById(snapshot.myDogs, id),
+                }),
+            )
         },
         saveDogFriend(friend: DogFriend) {
             const snapshot = readSnapshot(storage, key)
 
-            return writeSnapshot(storage, key, {
-                ...snapshot,
-                dogFriends: upsertById(snapshot.dogFriends, friend),
-            })
+            return Promise.resolve(
+                writeSnapshot(storage, key, {
+                    ...snapshot,
+                    dogFriends: upsertById(snapshot.dogFriends, friend),
+                }),
+            )
         },
         removeDogFriend(id: string) {
             const snapshot = readSnapshot(storage, key)
 
-            return writeSnapshot(storage, key, {
-                ...snapshot,
-                dogFriends: removeById(snapshot.dogFriends, id),
-            })
+            return Promise.resolve(
+                writeSnapshot(storage, key, {
+                    ...snapshot,
+                    dogFriends: removeById(snapshot.dogFriends, id),
+                }),
+            )
         },
         saveEvent(event: CalendarEvent) {
             const snapshot = readSnapshot(storage, key)
 
-            return writeSnapshot(storage, key, {
-                ...snapshot,
-                events: upsertById(snapshot.events, event),
-            })
+            return Promise.resolve(
+                writeSnapshot(storage, key, {
+                    ...snapshot,
+                    events: upsertById(snapshot.events, event),
+                }),
+            )
         },
         removeEvent(id: string) {
             const snapshot = readSnapshot(storage, key)
 
-            return writeSnapshot(storage, key, {
-                ...snapshot,
-                events: removeById(snapshot.events, id),
-            })
+            return Promise.resolve(
+                writeSnapshot(storage, key, {
+                    ...snapshot,
+                    events: removeById(snapshot.events, id),
+                }),
+            )
         },
     }
 }

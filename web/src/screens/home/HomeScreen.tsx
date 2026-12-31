@@ -1,22 +1,37 @@
-import { useNavigate } from "react-router-dom"
-import { nextUpcomingEvent } from "@src/domain"
+import { useEffect, useState } from "react"
+import { useLocation, useNavigate } from "react-router-dom"
+import { nextUpcomingEvent, type CalendarSnapshot } from "@src/domain"
+import { useCalendarStore } from "@src/app/providers/CalendarStoreProvider"
 import Avatar from "@src/shared/ui/atoms/Avatar"
 import Icon from "@src/shared/ui/atoms/Icon"
 import Text from "@src/shared/ui/atoms/Text"
 import AddressLink from "@src/shared/ui/molecules/AddressLink"
 import Carousel from "@src/shared/ui/molecules/Carousel"
-import { createLocalStorageCalendarStore } from "@src/storage"
 import { MOCK_DOG_FRIENDS, isDisabledDogFriendSection } from "./constants.ts"
 import { nextEventCard } from "./helpers.ts"
 import styles from "./HomeScreen.module.css"
 
-const store = createLocalStorageCalendarStore()
-
 function HomeScreen() {
+    const store = useCalendarStore()
     const navigate = useNavigate()
-    const snapshot = store.load()
-    const next = nextUpcomingEvent(snapshot.events)
-    const card = next ? nextEventCard(next, snapshot) : undefined
+    const location = useLocation()
+    const [snapshot, setSnapshot] = useState<CalendarSnapshot | undefined>()
+
+    useEffect(() => {
+        let cancelled = false
+
+        void store.load().then((loaded) => {
+            if (!cancelled)
+                setSnapshot(loaded)
+        })
+
+        return () => {
+            cancelled = true
+        }
+    }, [store, location.key])
+
+    const next = snapshot ? nextUpcomingEvent(snapshot.events) : undefined
+    const card = next && snapshot ? nextEventCard(next, snapshot) : undefined
 
     return (
         <div className={styles.screen}>

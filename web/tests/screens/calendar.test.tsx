@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
+import CalendarStoreProvider from "@src/app/providers/CalendarStoreProvider"
 import CalendarScreen from "@src/screens/calendar"
 import { createCalendarEvent, createMyDog } from "@src/domain"
 import {
@@ -69,7 +70,9 @@ describe("CalendarScreen", () => {
 
         render(
             <MemoryRouter>
-                <CalendarScreen />
+                <CalendarStoreProvider>
+                    <CalendarScreen />
+                </CalendarStoreProvider>
             </MemoryRouter>,
         )
 
@@ -102,14 +105,14 @@ describe("CalendarScreen", () => {
         ).toBeInTheDocument()
     })
 
-    it("reads occupancy from the calendar store", () => {
+    it("reads occupancy from the calendar store", async () => {
         const store = createLocalStorageCalendarStore()
         const dog = createMyDog({ name: "Nala" })
         const when = new Date()
         when.setHours(15, 0, 0, 0)
 
-        store.saveMyDog(dog)
-        store.saveEvent(
+        await store.saveMyDog(dog)
+        await store.saveEvent(
             createCalendarEvent({
                 dateTime: when.toISOString(),
                 myDogIds: [dog.id],
@@ -119,14 +122,18 @@ describe("CalendarScreen", () => {
 
         render(
             <MemoryRouter>
-                <CalendarScreen />
+                <CalendarStoreProvider store={store}>
+                    <CalendarScreen />
+                </CalendarStoreProvider>
             </MemoryRouter>,
         )
 
-        expect(
-            screen
-                .getByRole("gridcell", { current: "date" })
-                .querySelector("[data-kind=walk]"),
-        ).toBeTruthy()
+        await waitFor(() => {
+            expect(
+                screen
+                    .getByRole("gridcell", { current: "date" })
+                    .querySelector("[data-kind=walk]"),
+            ).toBeTruthy()
+        })
     })
 })

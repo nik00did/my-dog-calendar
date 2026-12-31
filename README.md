@@ -85,7 +85,7 @@ Finish **G3.3** client seam before production deploy; optional **G4.1** after st
 
 | Step | Slice | Why |
 | --- | --- | --- |
-| 1 | **3.3a** | Async `CalendarStore`, single app-level instance — screens stop creating their own adapter |
+| 1 | **3.3a** ✅ | Async `CalendarStore`, single app-level instance — screens stop creating their own adapter |
 | 2 | **3.3b** | Hydrate + `PUT` via `apiFetch` / Bearer; hook after login; **apply the v1 LWW rules above** (do not GET-overwrite pending local) |
 | 3 | **3.3c** | Loading / saving UI so calendar is not empty before first `GET` |
 | 4 | **3.5** | Write down those same LWW rules + adapter tests (failed `PUT`, hydrate vs pending local). Do not invent new behavior |
@@ -155,7 +155,7 @@ Stub `api/` → a real backend. Frontend stays on **localStorage** until the cli
 | --- | --- |
 | **3.1 Base backend** ✅ | Lift the stub into a real Express app: health, env, CORS, `dev`/`typecheck`/`test` scripts, CI for `api`. No Atlas yet. |
 | **3.2 Express + Mongo** ✅ | Playbook path: in-memory → Mongo → CORS → Render + Atlas. |
-| **3.3a Async store port** | `CalendarStore` methods return `Promise`. localStorage adapter wraps sync in `Promise.resolve`. One app-level store; screens do not construct the adapter themselves. |
+| **3.3a Async store port** ✅ | `CalendarStore` methods return `Promise`. localStorage adapter wraps sync in `Promise.resolve`. One app-level store; screens do not construct the adapter themselves. |
 | **3.3b Snapshot HTTP** | `config.api.url` from `VITE_API_URL`. GET/PUT `/snapshot` through the same store interface. UI reads **localStorage** only. Online: GET hydrates local **only when nothing is pending**; pending local → PUT first, GET does not overwrite. Save writes local then PUTs the whole document. Failed PUT → keep local, retry later. Offline: local only. Browser never talks to Atlas. |
 | **3.3c Loading UI** | Spinner atom. Calendar shows loading while the snapshot hydrates; create form shows saving. Empty occupancy until load resolves. |
 | **3.3d Health (Query)** | **TanStack Query** only for non-domain HTTP (`GET /health`, `GET /auth/session`, etc.) — not a second cache of dogs/events. Can run with 3.3c. Optional. **Must not gate the shell:** `RequireAuth` stays on local JWT `exp`. Network failure on `/auth/session` must not force `/login`. |

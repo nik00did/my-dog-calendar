@@ -1,29 +1,42 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
+import type { CalendarEvent } from "@src/domain"
+import { useCalendarStore } from "@src/app/providers/CalendarStoreProvider"
 import type { DayPreviewViewMode } from "@src/shared/ui/molecules/DayPreviewHeader"
 import DayPreviewHeader from "@src/shared/ui/molecules/DayPreviewHeader"
 import EmptyDayPanel from "@src/shared/ui/molecules/EmptyDayPanel"
 import DayEventList from "@src/shared/ui/organisms/DayEventList"
 import DayScheduleTimeline from "@src/shared/ui/organisms/DayScheduleTimeline"
-import { createLocalStorageCalendarStore } from "@src/storage"
 import { eventsOnDay, formatDayTitle, resolveDayParam } from "./helpers.ts"
 import styles from "./DayPreviewScreen.module.css"
 
-const store = createLocalStorageCalendarStore()
-
 function DayPreviewScreen() {
+    const store = useCalendarStore()
     const navigate = useNavigate()
     const { date: dateParam } = useParams()
     const isoDate = resolveDayParam(dateParam)
     const [view, setView] = useState<DayPreviewViewMode>("list")
+    const [events, setEvents] = useState<CalendarEvent[]>([])
     const [revision, setRevision] = useState(0)
 
-    const events = useMemo(() => {
-        if (!isoDate)
-            return []
+    useEffect(() => {
+        if (!isoDate) {
+            setEvents([])
 
-        return eventsOnDay(store.load().events, isoDate)
-    }, [isoDate, revision])
+            return
+        }
+
+        let cancelled = false
+
+        void store.load().then((snapshot) => {
+            if (!cancelled)
+                setEvents(eventsOnDay(snapshot.events, isoDate))
+        })
+
+        return () => {
+            cancelled = true
+        }
+    }, [isoDate, revision, store])
 
     useEffect(() => {
         if (!isoDate)
@@ -45,8 +58,9 @@ function DayPreviewScreen() {
     }
 
     function handleDelete(eventId: string) {
-        store.removeEvent(eventId)
-        setRevision((current) => current + 1)
+        void store.removeEvent(eventId).then(() => {
+            setRevision((current) => current + 1)
+        })
     }
 
     return (

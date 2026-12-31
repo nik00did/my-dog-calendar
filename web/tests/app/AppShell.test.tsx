@@ -1,18 +1,18 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
-import ThemeProvider from "@src/app/providers/ThemeProvider"
 import AppRouter from "@src/app/router"
 import App from "@src/app/App"
+import { AppProviders } from "../helpers/appProviders.tsx"
 import { mockMatchMedia } from "../helpers/matchMedia.ts"
 
 function renderRouter(initialEntry = "/") {
     return render(
-        <ThemeProvider>
+        <AppProviders>
             <MemoryRouter initialEntries={[initialEntry]}>
                 <AppRouter />
             </MemoryRouter>
-        </ThemeProvider>,
+        </AppProviders>,
     )
 }
 

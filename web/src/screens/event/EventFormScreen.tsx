@@ -6,6 +6,7 @@ import {
     type CalendarEvent,
     type CalendarEventType,
 } from "@src/domain"
+import { useCalendarStore } from "@src/app/providers/CalendarStoreProvider"
 import Button from "@src/shared/ui/atoms/Button"
 import Icon from "@src/shared/ui/atoms/Icon"
 import Select from "@src/shared/ui/atoms/Select"
@@ -13,7 +14,6 @@ import Text from "@src/shared/ui/atoms/Text"
 import TextArea from "@src/shared/ui/atoms/TextArea"
 import TextInput from "@src/shared/ui/atoms/TextInput"
 import SegmentedControl from "@src/shared/ui/molecules/SegmentedControl"
-import { createLocalStorageCalendarStore } from "@src/storage"
 import {
     DEFAULT_EVENT_DURATION,
     DEFAULT_EVENT_TIME,
@@ -29,15 +29,6 @@ import {
     resolveEventDate,
 } from "./helpers.ts"
 import styles from "./EventFormScreen.module.css"
-
-const store = createLocalStorageCalendarStore()
-
-function loadExistingEvent(eventId: string | undefined): CalendarEvent | undefined {
-    if (!eventId)
-        return undefined
-
-    return store.load().events.find((event) => event.id === eventId)
-}
 
 function initialFormValues(
     existing: CalendarEvent | undefined,
@@ -59,10 +50,12 @@ function initialFormValues(
 }
 
 function EventFormScreen() {
+    const store = useCalendarStore()
     const navigate = useNavigate()
     const { eventId } = useParams()
     const [searchParams] = useSearchParams()
-    const existing = loadExistingEvent(eventId)
+    const [existing, setExisting] = useState<CalendarEvent | undefined>()
+    const [editResolved, setEditResolved] = useState(!eventId)
     const initial = initialFormValues(existing, searchParams.get("date"))
     const [eventType, setEventType] = useState<CalendarEventType>(initial.type)
     const [date, setDate] = useState(initial.date)
@@ -75,9 +68,49 @@ function EventFormScreen() {
     const [notes, setNotes] = useState(initial.notes)
 
     useEffect(() => {
-        if (eventId && !existing)
-            navigate("/calendar", { replace: true })
-    }, [eventId, existing, navigate])
+        if (!eventId) {
+            setExisting(undefined)
+            setEditResolved(true)
+
+            return
+        }
+
+        let cancelled = false
+        setEditResolved(false)
+
+        void store.load().then((snapshot) => {
+            if (cancelled)
+                return
+
+            const found = snapshot.events.find((event) => event.id === eventId)
+
+            setExisting(found)
+            setEditResolved(true)
+
+            if (!found)
+                navigate("/calendar", { replace: true })
+        })
+
+        return () => {
+            cancelled = true
+        }
+    }, [eventId, navigate, store])
+
+    useEffect(() => {
+        if (!existing)
+            return
+
+        const values = formValuesFromEvent(existing)
+
+        setEventType(values.type)
+        setDate(values.date)
+        setTime(values.time)
+        setDuration(values.duration)
+        setTravel(values.travel)
+        setLocation(values.location)
+        setLocationLink(values.locationLink)
+        setNotes(values.notes)
+    }, [existing])
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -91,24 +124,29 @@ function EventFormScreen() {
             notes: optionalText(notes),
         }
 
-        if (existing) {
-            store.saveEvent({
+        const save = existing
+            ? store.saveEvent({
                 ...existing,
                 ...next,
                 updatedAt: new Date().toISOString(),
             })
-        } else
-            store.saveEvent(createCalendarEvent(next))
+            : store.saveEvent(createCalendarEvent(next))
 
-        navigate("/calendar")
+        void save.then(() => {
+            navigate("/calendar")
+        })
     }
 
     function handleDelete(id: string) {
-        store.removeEvent(id)
-        navigate("/calendar")
+        void store.removeEvent(id).then(() => {
+            navigate("/calendar")
+        })
     }
 
-    if (eventId && !existing)
+    if (eventId && !editResolved)
+        return null
+
+    if (eventId && editResolved && !existing)
         return null
 
     return (

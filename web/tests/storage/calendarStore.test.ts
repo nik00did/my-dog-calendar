@@ -10,19 +10,19 @@ import { parseSnapshot, removeById, upsertById } from "@src/storage/helpers.ts"
 import { createMemoryStorage } from "../helpers/memoryStorage.ts"
 
 describe("localStorage calendar store", () => {
-    it("uses the config storage key on window localStorage by default", () => {
+    it("uses the config storage key on window localStorage by default", async () => {
         localStorage.clear()
         const store = createLocalStorageCalendarStore()
         const dog = createMyDog({ name: "Nala" })
 
-        store.saveMyDog(dog)
+        await store.saveMyDog(dog)
 
         expect(localStorage.getItem(config.storage.key)).toContain("Nala")
-        expect(store.load().myDogs[0]?.name).toBe("Nala")
+        expect((await store.load()).myDogs[0]?.name).toBe("Nala")
         localStorage.clear()
     })
 
-    it("round-trips several dogs, friends, and events", () => {
+    it("round-trips several dogs, friends, and events", async () => {
         const store = createLocalStorageCalendarStore(createMemoryStorage())
         const nala = createMyDog({ name: "Nala" })
         const koda = createMyDog({ name: "Koda" })
@@ -42,12 +42,12 @@ describe("localStorage calendar store", () => {
             status: "done",
         })
 
-        store.saveMyDog(nala)
-        store.saveMyDog(koda)
-        store.saveDogFriend(mochi)
-        store.saveEvent(walk)
+        await store.saveMyDog(nala)
+        await store.saveMyDog(koda)
+        await store.saveDogFriend(mochi)
+        await store.saveEvent(walk)
 
-        const loaded = store.load()
+        const loaded = await store.load()
 
         expect(loaded.myDogs.map((dog) => dog.name)).toEqual(["Nala", "Koda"])
         expect(loaded.dogFriends[0]?.name).toBe("Mochi")
@@ -58,7 +58,7 @@ describe("localStorage calendar store", () => {
         })
     })
 
-    it("updates and removes records by id", () => {
+    it("updates and removes records by id", async () => {
         const store = createLocalStorageCalendarStore(createMemoryStorage())
         const dog = createMyDog({ name: "Nala" })
         const friend = createDogFriend({ name: "Mochi" })
@@ -67,25 +67,25 @@ describe("localStorage calendar store", () => {
             myDogIds: [dog.id],
         })
 
-        store.saveMyDog(dog)
-        store.saveDogFriend(friend)
-        store.saveEvent(event)
-        store.saveMyDog({ ...dog, name: "Nala Prime" })
-        store.saveDogFriend({ ...friend, name: "Mochi Prime" })
-        store.saveEvent({ ...event, status: "done" })
+        await store.saveMyDog(dog)
+        await store.saveDogFriend(friend)
+        await store.saveEvent(event)
+        await store.saveMyDog({ ...dog, name: "Nala Prime" })
+        await store.saveDogFriend({ ...friend, name: "Mochi Prime" })
+        await store.saveEvent({ ...event, status: "done" })
 
-        expect(store.load().myDogs[0]?.name).toBe("Nala Prime")
-        expect(store.load().dogFriends[0]?.name).toBe("Mochi Prime")
-        expect(store.load().events[0]?.status).toBe("done")
+        expect((await store.load()).myDogs[0]?.name).toBe("Nala Prime")
+        expect((await store.load()).dogFriends[0]?.name).toBe("Mochi Prime")
+        expect((await store.load()).events[0]?.status).toBe("done")
 
-        store.removeMyDog(dog.id)
-        store.removeDogFriend(friend.id)
-        store.removeEvent(event.id)
+        await store.removeMyDog(dog.id)
+        await store.removeDogFriend(friend.id)
+        await store.removeEvent(event.id)
 
-        expect(store.load()).toEqual(emptySnapshot())
+        expect(await store.load()).toEqual(emptySnapshot())
     })
 
-    it("returns an empty snapshot when storage is missing, invalid, or unreadable", () => {
+    it("returns an empty snapshot when storage is missing, invalid, or unreadable", async () => {
         const key = config.storage.key
         const invalid = createLocalStorageCalendarStore(
             createMemoryStorage({ [key]: "{not-json" }),
@@ -100,9 +100,9 @@ describe("localStorage calendar store", () => {
             setItem() {},
         })
 
-        expect(invalid.load()).toEqual(emptySnapshot())
-        expect(wrongShape.load()).toEqual(emptySnapshot())
-        expect(blocked.load()).toEqual(emptySnapshot())
+        expect(await invalid.load()).toEqual(emptySnapshot())
+        expect(await wrongShape.load()).toEqual(emptySnapshot())
+        expect(await blocked.load()).toEqual(emptySnapshot())
         expect(parseSnapshot(null)).toEqual(emptySnapshot())
         expect(parseSnapshot("")).toEqual(emptySnapshot())
     })
