@@ -1,10 +1,12 @@
 import { useId, useState, type FormEvent } from "react"
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom"
+import { useCalendarStore } from "@src/app/providers/CalendarStoreProvider"
 import {
     ensureValidSession,
     isAuthRequired,
     loginWithPassword,
 } from "@src/auth"
+import { isSyncingCalendarStore } from "@src/storage"
 import Button from "@src/shared/ui/atoms/Button"
 import Icon from "@src/shared/ui/atoms/Icon"
 import Text from "@src/shared/ui/atoms/Text"
@@ -19,6 +21,7 @@ function safeRedirectTarget(raw: string | null): string {
 }
 
 function LoginScreen() {
+    const calendarStore = useCalendarStore()
     const navigate = useNavigate()
     const [searchParams] = useSearchParams()
     const passwordId = useId()
@@ -54,6 +57,9 @@ function LoginScreen() {
 
             return
         }
+
+        if (isSyncingCalendarStore(calendarStore))
+            await calendarStore.hydrate()
 
         navigate(safeRedirectTarget(searchParams.get("from")), {
             replace: true,

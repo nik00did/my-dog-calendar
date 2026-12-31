@@ -6,4 +6,7 @@ export type CalendarStoreProviderProps = {
     store?: CalendarStore
 }
 
-export type CalendarStoreContextValue = CalendarStore
+export type CalendarStoreContextValue = {
+    store: CalendarStore
+    revision: number
+}

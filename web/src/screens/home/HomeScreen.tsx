@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { nextUpcomingEvent, type CalendarSnapshot } from "@src/domain"
-import { useCalendarStore } from "@src/app/providers/CalendarStoreProvider"
+import {
+    useCalendarStore,
+    useCalendarStoreRevision,
+} from "@src/app/providers/CalendarStoreProvider"
 import Avatar from "@src/shared/ui/atoms/Avatar"
 import Icon from "@src/shared/ui/atoms/Icon"
 import Text from "@src/shared/ui/atoms/Text"
@@ -13,6 +16,7 @@ import styles from "./HomeScreen.module.css"
 
 function HomeScreen() {
     const store = useCalendarStore()
+    const dataRevision = useCalendarStoreRevision()
     const navigate = useNavigate()
     const location = useLocation()
     const [snapshot, setSnapshot] = useState<CalendarSnapshot | undefined>()
@@ -28,7 +32,7 @@ function HomeScreen() {
         return () => {
             cancelled = true
         }
-    }, [store, location.key])
+    }, [store, location.key, dataRevision])
 
     const next = snapshot ? nextUpcomingEvent(snapshot.events) : undefined
     const card = next && snapshot ? nextEventCard(next, snapshot) : undefined

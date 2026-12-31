@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import type { CalendarEvent } from "@src/domain"
-import { useCalendarStore } from "@src/app/providers/CalendarStoreProvider"
+import {
+    useCalendarStore,
+    useCalendarStoreRevision,
+} from "@src/app/providers/CalendarStoreProvider"
 import Button from "@src/shared/ui/atoms/Button"
 import Icon from "@src/shared/ui/atoms/Icon"
 import Text from "@src/shared/ui/atoms/Text"
@@ -11,6 +14,7 @@ import styles from "./CalendarScreen.module.css"
 
 function CalendarScreen() {
     const store = useCalendarStore()
+    const dataRevision = useCalendarStoreRevision()
     const navigate = useNavigate()
     const location = useLocation()
     const now = new Date()
@@ -32,7 +36,7 @@ function CalendarScreen() {
         return () => {
             cancelled = true
         }
-    }, [store, location.key])
+    }, [store, location.key, dataRevision])
 
     const occupiedDays = occupiedDaysFromEvents(events)
 

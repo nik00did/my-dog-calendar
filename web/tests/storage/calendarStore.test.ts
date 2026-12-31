@@ -98,6 +98,7 @@ describe("localStorage calendar store", () => {
                 throw new Error("blocked")
             },
             setItem() {},
+            removeItem() {},
         })
 
         expect(await invalid.load()).toEqual(emptySnapshot())

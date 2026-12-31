@@ -20,6 +20,7 @@ export type AppNavigation = {
 
 export type AppStorage = {
     key: string
+    syncPendingKey: string
 }
 
 export type AppAuth = {

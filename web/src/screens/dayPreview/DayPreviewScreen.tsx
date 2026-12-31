@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import type { CalendarEvent } from "@src/domain"
-import { useCalendarStore } from "@src/app/providers/CalendarStoreProvider"
+import {
+    useCalendarStore,
+    useCalendarStoreRevision,
+} from "@src/app/providers/CalendarStoreProvider"
 import type { DayPreviewViewMode } from "@src/shared/ui/molecules/DayPreviewHeader"
 import DayPreviewHeader from "@src/shared/ui/molecules/DayPreviewHeader"
 import EmptyDayPanel from "@src/shared/ui/molecules/EmptyDayPanel"
@@ -12,6 +15,7 @@ import styles from "./DayPreviewScreen.module.css"
 
 function DayPreviewScreen() {
     const store = useCalendarStore()
+    const dataRevision = useCalendarStoreRevision()
     const navigate = useNavigate()
     const { date: dateParam } = useParams()
     const isoDate = resolveDayParam(dateParam)
@@ -36,7 +40,7 @@ function DayPreviewScreen() {
         return () => {
             cancelled = true
         }
-    }, [isoDate, revision, store])
+    }, [isoDate, revision, store, dataRevision])
 
     useEffect(() => {
         if (!isoDate)

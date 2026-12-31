@@ -1,7 +1,10 @@
 import { jest } from "@jest/globals"
+import type { ReactElement } from "react"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter, Route, Routes } from "react-router-dom"
+import CalendarStoreProvider from "@src/app/providers/CalendarStoreProvider"
+import { createLocalStorageCalendarStore } from "@src/storage"
 
 const isAuthRequired = jest.fn()
 const ensureValidSession = jest.fn()
@@ -22,6 +25,14 @@ jest.unstable_mockModule("@src/auth", () => ({
 
 const { default: LoginScreen } = await import("@src/screens/login")
 
+function renderLogin(ui: ReactElement) {
+    return render(
+        <CalendarStoreProvider store={createLocalStorageCalendarStore()}>
+            {ui}
+        </CalendarStoreProvider>,
+    )
+}
+
 describe("LoginScreen", () => {
     beforeEach(() => {
         isAuthRequired.mockReset()
@@ -33,7 +44,7 @@ describe("LoginScreen", () => {
         isAuthRequired.mockReturnValue(true)
         ensureValidSession.mockReturnValue(true)
 
-        render(
+        renderLogin(
             <MemoryRouter initialEntries={["/login?from=%2Fcalendar"]}>
                 <Routes>
                     <Route path="login" element={<LoginScreen />} />
@@ -48,7 +59,7 @@ describe("LoginScreen", () => {
     it("redirects home when API auth is not required", () => {
         isAuthRequired.mockReturnValue(false)
 
-        render(
+        renderLogin(
             <MemoryRouter initialEntries={["/login"]}>
                 <Routes>
                     <Route path="login" element={<LoginScreen />} />
@@ -64,7 +75,7 @@ describe("LoginScreen", () => {
         isAuthRequired.mockReturnValue(true)
         ensureValidSession.mockReturnValue(true)
 
-        render(
+        renderLogin(
             <MemoryRouter initialEntries={["/login?from=%2F%2Fevil.com"]}>
                 <Routes>
                     <Route path="login" element={<LoginScreen />} />
@@ -83,7 +94,7 @@ describe("LoginScreen", () => {
         ensureValidSession.mockReturnValue(false)
         loginWithPassword.mockResolvedValue({ ok: true })
 
-        render(
+        renderLogin(
             <MemoryRouter initialEntries={["/login?from=%2Fcalendar"]}>
                 <Routes>
                     <Route path="login" element={<LoginScreen />} />
@@ -109,7 +120,7 @@ describe("LoginScreen", () => {
         isAuthRequired.mockReturnValue(true)
         ensureValidSession.mockReturnValue(false)
 
-        render(
+        renderLogin(
             <MemoryRouter initialEntries={["/login"]}>
                 <Routes>
                     <Route path="login" element={<LoginScreen />} />
@@ -140,7 +151,7 @@ describe("LoginScreen", () => {
             error: "invalid credentials",
         })
 
-        render(
+        renderLogin(
             <MemoryRouter initialEntries={["/login"]}>
                 <Routes>
                     <Route path="login" element={<LoginScreen />} />

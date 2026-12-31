@@ -14,5 +14,8 @@ export function createMemoryStorage(
         setItem(key: string, value: string) {
             data[key] = value
         },
+        removeItem(key: string) {
+            delete data[key]
+        },
     }
 }

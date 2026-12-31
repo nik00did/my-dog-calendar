@@ -1,4 +1,8 @@
-export { default, useCalendarStore } from "./CalendarStoreProvider.tsx"
+export {
+    default,
+    useCalendarStore,
+    useCalendarStoreRevision,
+} from "./CalendarStoreProvider.tsx"
 export type {
     CalendarStoreContextValue,
     CalendarStoreProviderProps,

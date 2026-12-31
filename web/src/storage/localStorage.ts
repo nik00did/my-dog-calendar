@@ -34,6 +34,9 @@ export function createLocalStorageCalendarStore(
         load() {
             return Promise.resolve(readSnapshot(storage, key))
         },
+        replaceSnapshot(snapshot: CalendarSnapshot) {
+            return Promise.resolve(writeSnapshot(storage, key, snapshot))
+        },
         saveMyDog(dog: MyDog) {
             const snapshot = readSnapshot(storage, key)
 
