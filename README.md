@@ -68,7 +68,14 @@ First public use = **calendar flow + Home next event**, backed by **snapshot syn
 
 **API surface for v1:** no new routes. `PUT /snapshot` replaces the full document (last-write-wins). Browser never talks to Atlas.
 
-**Minimal sync (G3.3b + 3.5):** UI reads/writes **localStorage** first. If `VITE_API_URL` is set: after login / app init → `GET /snapshot` hydrates local; each mutation → update local then `PUT` whole snapshot. Offline → local only; push when online. Not multi-device conflict resolution (~two phones, not simultaneous).
+**Minimal sync (G3.3b + 3.5):** UI reads/writes **localStorage** first. If `VITE_API_URL` is set:
+
+- Each mutation: write local, then `PUT` the whole snapshot when online.
+- Failed `PUT`: local stays; retry on the next mutation or the next app open (login / init).
+- After login / app init: `GET /snapshot` hydrates local **only if there are no pending (unsynced) local edits**. If pending: `PUT` local first; `GET` must not overwrite them.
+- Offline: local only.
+
+Not multi-device conflict resolution (~two phones, not simultaneous). These rules land in **3.3b**; **3.5** documents them and adds adapter tests — do not invent new behavior there.
 
 **PWA (G4):** not required to ship web + API + DB; **4.1** after HTTPS (e.g. GitHub Pages). Installability on iPhone is the gate for G4, not for backend deploy.
 
@@ -79,10 +86,10 @@ Finish **G3.3** client seam before production deploy; optional **G4.1** after st
 | Step | Slice | Why |
 | --- | --- | --- |
 | 1 | **3.3a** | Async `CalendarStore`, single app-level instance — screens stop creating their own adapter |
-| 2 | **3.3b** | Hydrate + `PUT` via `apiFetch` / Bearer; hook hydrate after successful login |
+| 2 | **3.3b** | Hydrate + `PUT` via `apiFetch` / Bearer; hook after login; **apply the v1 LWW rules above** (do not GET-overwrite pending local) |
 | 3 | **3.3c** | Loading / saving UI so calendar is not empty before first `GET` |
-| 4 | **3.5** | Document LWW rules (hydrate vs offline edits, failed `PUT`) + adapter tests |
-| 5 | **3.3d** (optional, with 3.3c) | TanStack Query for `GET /health`, `GET /auth/session` only |
+| 4 | **3.5** | Write down those same LWW rules + adapter tests (failed `PUT`, hydrate vs pending local). Do not invent new behavior |
+| 5 | **3.3d** (optional, with 3.3c) | TanStack Query for `GET /health`, `GET /auth/session` **indicators only** — must not gate `RequireAuth` |
 | 6 | **Local gate** | `dev:stack`, `VITE_API_URL` in `web/.env.local`, login, CRUD events → see `events` in Mongo |
 | 7 | **First deployment** | Atlas → Render API → Pages build with `VITE_API_URL` + `WEB_ORIGINS` (below) |
 | 8 | **4.1** | PWA manifest / icons on HTTPS host |
@@ -118,7 +125,7 @@ Skeleton like Iron Man 2.0: workspaces, quality from day one, empty app shell.
 | **1.5** | _Skipped._ PWA base moved to **G4** — needs a hosted HTTPS app (iPhone Add to Home Screen). Desktop Chrome install is not a useful proxy. |
 | **1.6 Data contracts** ✅ | Domain types + thin **`localStorage`** adapter (one JSON document + version). Offline is a **backup path**: write a walk note without network, then push to Mongo when online — not a full multi-device/conflict product. At most ~two phones, not simultaneous. No RxDB / IndexedDB / TanStack Query / Redux in this slice (RxDB only if usage later outgrows localStorage). Entities: **`myDogs`** (always a list — owner has **several** dogs; never a singleton) · **`dogFriends`** (many) · **`events`** (`CalendarEvent`, not `Walk` / not DOM `Event`). `CalendarEvent.type`: `"walk"` \| `"training"` (extensible; default `"walk"`). Fields: id, dateTime (ISO), optional location, **`myDogIds[]`** + **`dogFriendIds[]`**, status planned/done, notes, takeaways, optional mood great/okay/tricky, createdAt/updatedAt. Notes live on the event; profiles aggregate events that include that dog. Same store interface later for the API client. |
 
-**Suggested start order (greenfield):** 1.1 → 1.2 → 1.3 → 1.4 → **1.6** → 2.1 → **2.2 persist** → **3.3a** → **3.4a** → **3.3b** (snapshot HTTP with Bearer) → **3.4b** → **3.4c** → **3.3c** (3.3d with 3.3c) → 2.2b / **2.2c** / 2.3 data / 2.4 → **3.5** → first deployment → G4 (PWA once the app is on HTTPS). **Current repo:** calendar + auth done → follow **v1 implementation order** above. Do not expose an unauthenticated snapshot on a public API.
+**Suggested start order (greenfield):** 1.1 → 1.2 → 1.3 → 1.4 → **1.6** → 2.1 → **2.2 persist** → **3.3a** → **3.4a** → **3.3b** (snapshot HTTP with Bearer + v1 LWW) → **3.4b** → **3.4c** → **3.3c** (optional 3.3d with 3.3c, not a login gate) → 2.2b / **2.2c** / 2.3 data / 2.4 → **3.5** (tests of those rules) → first deployment → G4 (PWA once the app is on HTTPS). **Current repo:** calendar + auth done → follow **v1 implementation order** above. Do not expose an unauthenticated snapshot on a public API.
 
 ### G2 — Core product (local-first UX)
 
@@ -149,13 +156,13 @@ Stub `api/` → a real backend. Frontend stays on **localStorage** until the cli
 | **3.1 Base backend** ✅ | Lift the stub into a real Express app: health, env, CORS, `dev`/`typecheck`/`test` scripts, CI for `api`. No Atlas yet. |
 | **3.2 Express + Mongo** ✅ | Playbook path: in-memory → Mongo → CORS → Render + Atlas. |
 | **3.3a Async store port** | `CalendarStore` methods return `Promise`. localStorage adapter wraps sync in `Promise.resolve`. One app-level store; screens do not construct the adapter themselves. |
-| **3.3b Snapshot HTTP** | `config.api.url` from `VITE_API_URL`. GET/PUT `/snapshot` through the same store interface. UI reads **localStorage** only. Online: GET hydrates local; Save writes local then PUTs the whole document. Offline: local only. Browser never talks to Atlas. |
+| **3.3b Snapshot HTTP** | `config.api.url` from `VITE_API_URL`. GET/PUT `/snapshot` through the same store interface. UI reads **localStorage** only. Online: GET hydrates local **only when nothing is pending**; pending local → PUT first, GET does not overwrite. Save writes local then PUTs the whole document. Failed PUT → keep local, retry later. Offline: local only. Browser never talks to Atlas. |
 | **3.3c Loading UI** | Spinner atom. Calendar shows loading while the snapshot hydrates; create form shows saving. Empty occupancy until load resolves. |
-| **3.3d Health (Query)** | **TanStack Query** only for non-domain HTTP (`GET /health`, `GET /auth/session`, etc.) — not a second cache of dogs/events. Can run with 3.3c. |
+| **3.3d Health (Query)** | **TanStack Query** only for non-domain HTTP (`GET /health`, `GET /auth/session`, etc.) — not a second cache of dogs/events. Can run with 3.3c. Optional. **Must not gate the shell:** `RequireAuth` stays on local JWT `exp`. Network failure on `/auth/session` must not force `/login`. |
 | **3.4a JWT auth (API)** ✅ | Env: `JWT_SECRET`, `JWT_EXPIRES_IN`, `AUTH_USERNAME`, `AUTH_PASSWORD` or `AUTH_PASSWORD_HASH`. Optional `AUTH_DISABLED` for local only. `POST /auth/login` → JWT; `GET /auth/session` (Bearer). Middleware on `GET`/`PUT /snapshot` when auth is on. Calendar Mongo `_id` = JWT `sub` (single owner id, e.g. `owner`), not `"default"`. Migrate existing `default` doc once if needed. Tests: login + 401/200 on snapshot. Deps: `jsonwebtoken`, bcrypt. |
 | **3.4b Login UI (web)** ✅ | Route `/login` outside tab shell (`light-glass`, `TextInput` + `password`, `Button`). `web/src/auth/`: token storage (`config.auth.storageKey`), `login()`, `Authorization` helper for API calls. On success → `from` query or `/`. Extend `TextInput` type with `password`. Tests: form + token persistence. |
-| **3.4c Auth + sync seam** ✅ | When `VITE_API_URL` is set: `RequireAuth` around main shell; client checks JWT `exp`; missing/expired token → `/login`. Shared HTTP helper: `401` → clear token + redirect `/login`. No manual logout button yet. Snapshot Bearer wiring lands in **3.3b**; session check via **3.3d** on `/auth/session` — not a second dogs/events cache. |
-| **3.5 Sync minimal** | Last-write-wins when asked; not simultaneous editing. No social network. RxDB/IndexedDB only if localStorage later proves too small (photos, many devices). |
+| **3.4c Auth + sync seam** ✅ | When `VITE_API_URL` is set: `RequireAuth` around main shell; client checks JWT `exp`; missing/expired token → `/login`. Shared HTTP helper: `401` → clear token + redirect `/login`. No manual logout button yet. Snapshot Bearer wiring lands in **3.3b**. **`GET /auth/session` (3.3d) is optional UI/health — not the session gate.** Valid local JWT → enter the app without network. |
+| **3.5 Sync minimal** | Tests + short write-up of the v1 LWW rules from **Minimal sync** / **3.3b** (hydrate vs pending local, failed PUT). Last-write-wins when asked; not simultaneous editing. No social network. RxDB/IndexedDB only if localStorage later proves too small (photos, many devices). |
 
 ### G4 — PWA
 
