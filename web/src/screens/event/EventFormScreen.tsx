@@ -199,38 +199,34 @@ function EventFormScreen() {
                     }
                     options={EVENT_TYPE_OPTIONS}
                 />
-                <div className={styles.when}>
-                    <TextInput
-                        label="Date"
-                        type="date"
-                        name="date"
-                        value={date}
-                        onChange={setDate}
-                    />
-                    <TextInput
-                        label="Time"
-                        type="time"
-                        name="time"
-                        value={time}
-                        onChange={setTime}
-                    />
-                </div>
-                <div className={styles.when}>
-                    <TextInput
-                        label="Duration"
-                        type="time"
-                        name="duration"
-                        value={duration}
-                        onChange={setDuration}
-                    />
-                    <TextInput
-                        label="Travel time"
-                        type="time"
-                        name="travel"
-                        value={travel}
-                        onChange={setTravel}
-                    />
-                </div>
+                <TextInput
+                    label="Date"
+                    type="date"
+                    name="date"
+                    value={date}
+                    onChange={setDate}
+                />
+                <TextInput
+                    label="Time"
+                    type="time"
+                    name="time"
+                    value={time}
+                    onChange={setTime}
+                />
+                <TextInput
+                    label="Duration"
+                    type="time"
+                    name="duration"
+                    value={duration}
+                    onChange={setDuration}
+                />
+                <TextInput
+                    label="Travel time"
+                    type="time"
+                    name="travel"
+                    value={travel}
+                    onChange={setTravel}
+                />
                 <Select
                     label="Friends"
                     name="friends"

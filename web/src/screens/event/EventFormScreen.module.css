@@ -41,12 +41,6 @@
     box-shadow: 0 12px 40px var(--color-shadow);
 }
 
-.when {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-3);
-}
-
 .actions {
     display: grid;
     grid-template-columns: 1fr auto;
