@@ -40,4 +40,15 @@ describe("LoadingState", () => {
         ).toBeInTheDocument()
         expect(screen.getByText("Loading calendar…")).toBeInTheDocument()
     })
+
+    it("can omit the visible label while keeping the spinner status", () => {
+        render(
+            <ThemeProvider>
+                <LoadingState label="" />
+            </ThemeProvider>,
+        )
+
+        expect(screen.getByRole("status", { name: "" })).toBeInTheDocument()
+        expect(screen.queryByText("Loading calendar…")).not.toBeInTheDocument()
+    })
 })

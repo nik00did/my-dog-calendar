@@ -25,6 +25,9 @@ function HomeScreen() {
     const [snapshot, setSnapshot] = useState<CalendarSnapshot | undefined>()
 
     useEffect(() => {
+        if (!snapshotReady)
+            return
+
         let cancelled = false
 
         void store.load().then((loaded) => {
@@ -35,7 +38,7 @@ function HomeScreen() {
         return () => {
             cancelled = true
         }
-    }, [store, location.key, dataRevision])
+    }, [store, location.key, dataRevision, snapshotReady])
 
     const next = snapshot ? nextUpcomingEvent(snapshot.events) : undefined
     const card = next && snapshot ? nextEventCard(next, snapshot) : undefined

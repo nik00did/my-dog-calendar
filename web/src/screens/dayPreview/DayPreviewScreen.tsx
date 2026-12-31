@@ -33,6 +33,9 @@ function DayPreviewScreen() {
             return
         }
 
+        if (!snapshotReady)
+            return
+
         let cancelled = false
 
         void store.load().then((snapshot) => {
@@ -43,7 +46,7 @@ function DayPreviewScreen() {
         return () => {
             cancelled = true
         }
-    }, [isoDate, revision, store, dataRevision])
+    }, [isoDate, revision, store, dataRevision, snapshotReady])
 
     useEffect(() => {
         if (!isoDate)

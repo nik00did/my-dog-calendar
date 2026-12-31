@@ -81,6 +81,9 @@ function EventFormScreen() {
             return
         }
 
+        if (!snapshotReady)
+            return
+
         let cancelled = false
         setEditResolved(false)
 
@@ -100,7 +103,7 @@ function EventFormScreen() {
         return () => {
             cancelled = true
         }
-    }, [eventId, navigate, store])
+    }, [eventId, navigate, snapshotReady, store])
 
     useEffect(() => {
         if (!existing)
