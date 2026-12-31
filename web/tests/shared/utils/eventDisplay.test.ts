@@ -1,7 +1,37 @@
 import { createCalendarEvent } from "@src/domain"
-import { eventDurationLabel } from "@src/shared/utils/eventDisplay.ts"
+import {
+    eventDurationLabel,
+    eventSubtitle,
+    formatDurationMinutes,
+} from "@src/shared/utils/eventDisplay.ts"
+
+describe("formatDurationMinutes", () => {
+    it("returns an empty label for sub-minute values", () => {
+        expect(formatDurationMinutes(0)).toBe("")
+    })
+})
+
+describe("eventSubtitle", () => {
+    it("returns trimmed training notes", () => {
+        const event = createCalendarEvent({
+            dateTime: new Date(2026, 4, 17, 10, 0).toISOString(),
+            type: "training",
+            notes: "  Focus  ",
+        })
+
+        expect(eventSubtitle(event)).toBe("Focus")
+    })
+})
 
 describe("eventDurationLabel", () => {
+    it("returns empty when duration resolves to zero minutes", () => {
+        const event = createCalendarEvent({
+            dateTime: new Date(2026, 4, 17, 10, 0).toISOString(),
+            durationMinutes: 0,
+        })
+
+        expect(eventDurationLabel(event)).toBe("")
+    })
     it("shows default duration when minutes are omitted", () => {
         const event = createCalendarEvent({
             dateTime: new Date(2026, 4, 17, 10, 0).toISOString(),

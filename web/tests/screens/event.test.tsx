@@ -17,19 +17,29 @@ import {
     resolveEventDate,
 } from "@src/screens/event/helpers.ts"
 import { localDateKey } from "@src/shared/utils"
+import { emptySnapshot } from "@src/domain"
 import { createLocalStorageCalendarStore } from "@src/storage"
+import type { CalendarStore } from "@src/storage"
 import { mockMatchMedia } from "../helpers/matchMedia.ts"
 
-function renderApp(path: string) {
+function renderApp(path: string, store?: CalendarStore) {
     mockMatchMedia(false)
 
     return render(
-        <AppProviders>
+        <AppProviders store={store}>
             <MemoryRouter initialEntries={[path]}>
                 <AppRouter />
             </MemoryRouter>
         </AppProviders>,
     )
+}
+
+async function settleCalendarScreen() {
+    await waitFor(() => {
+        expect(
+            screen.getByRole("gridcell", { current: "date" }),
+        ).toBeInTheDocument()
+    })
 }
 
 describe("event date helpers", () => {
@@ -131,6 +141,7 @@ describe("EventFormScreen", () => {
         const today = localDateKey(new Date())
 
         renderApp("/calendar")
+        await settleCalendarScreen()
 
         await user.click(screen.getByRole("button", { name: "Add event" }))
 
@@ -155,12 +166,14 @@ describe("EventFormScreen", () => {
         const user = userEvent.setup()
 
         renderApp("/calendar")
+        await settleCalendarScreen()
 
         await user.click(screen.getByRole("gridcell", { current: "date" }))
 
         expect(screen.getByText("No events this day")).toBeInTheDocument()
 
         await user.click(screen.getByRole("button", { name: "Back" }))
+        await settleCalendarScreen()
         expect(
             screen.getByRole("heading", { name: "Calendar" }),
         ).toBeInTheDocument()
@@ -272,6 +285,7 @@ describe("EventFormScreen", () => {
 
         await store.saveEvent(saved)
         renderApp("/calendar")
+        await settleCalendarScreen()
 
         await user.click(screen.getByRole("gridcell", { current: "date" }))
         await user.click(screen.getByRole("button", { name: "Edit" }))
@@ -341,6 +355,7 @@ describe("EventFormScreen", () => {
             }),
         )
         renderApp("/calendar")
+        await settleCalendarScreen()
 
         await user.click(screen.getByRole("gridcell", { current: "date" }))
 
@@ -361,6 +376,7 @@ describe("EventFormScreen", () => {
 
         await store.saveEvent(createCalendarEvent({ dateTime: when.toISOString() }))
         renderApp("/calendar")
+        await settleCalendarScreen()
 
         await user.click(screen.getByRole("button", { name: "Add event" }))
 
@@ -402,6 +418,30 @@ describe("EventFormScreen", () => {
                     .querySelector("[data-kind=walk]"),
             ).toBeNull()
         })
+    })
+
+    it("ignores a late load after the edit screen unmounts", async () => {
+        let resolveLoad: (value: ReturnType<typeof emptySnapshot>) => void = () =>
+            undefined
+        const loadPromise = new Promise<ReturnType<typeof emptySnapshot>>(
+            (resolve) => {
+                resolveLoad = resolve
+            },
+        )
+        const base = createLocalStorageCalendarStore()
+        const store: CalendarStore = {
+            ...base,
+            load: () => loadPromise,
+        }
+
+        const { unmount } = renderApp("/calendar/pending/edit", store)
+
+        expect(
+            await screen.findByRole("status", { name: "Loading event…" }),
+        ).toBeInTheDocument()
+
+        unmount()
+        resolveLoad(emptySnapshot())
     })
 
     it("returns to the calendar when the event id is missing", async () => {

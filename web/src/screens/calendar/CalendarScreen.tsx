@@ -29,6 +29,9 @@ function CalendarScreen() {
     const [events, setEvents] = useState<CalendarEvent[]>([])
 
     useEffect(() => {
+        if (!snapshotReady)
+            return
+
         let cancelled = false
 
         void store.load().then((snapshot) => {
@@ -39,7 +42,7 @@ function CalendarScreen() {
         return () => {
             cancelled = true
         }
-    }, [store, location.key, dataRevision])
+    }, [store, location.key, dataRevision, snapshotReady])
 
     const occupiedDays = occupiedDaysFromEvents(events)
 

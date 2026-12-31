@@ -3,6 +3,7 @@ import { formatDurationMinutes } from "@src/shared/utils/eventDisplay.ts"
 import {
     DEFAULT_SCHEDULE_DURATION_MINUTES,
     effectiveDurationMinutes,
+    eventDepartDate,
     eventSegmentLayout,
     firstScheduleFocusMinutes,
     scheduleFocusMinutes,
@@ -28,6 +29,17 @@ describe("eventScheduleLayout", () => {
             DEFAULT_SCHEDULE_DURATION_MINUTES,
         )
         expect(eventSegmentLayout(bare).heightFraction).toBe(60 / (24 * 60))
+    })
+
+    it("uses the event start when travel is under a minute", () => {
+        const when = new Date(2026, 4, 17, 10, 0)
+        const event = createCalendarEvent({
+            dateTime: when.toISOString(),
+            travelMinutes: 0,
+        })
+
+        expect(eventDepartDate(event).getTime()).toBe(when.getTime())
+        expect(scheduleFocusMinutes(event)).toBe(10 * 60)
     })
 
     it("lays out travel before the event start", () => {

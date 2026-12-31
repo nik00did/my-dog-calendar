@@ -24,6 +24,14 @@ function renderApp(path: string) {
     )
 }
 
+async function settleCalendarScreen() {
+    await waitFor(() => {
+        expect(
+            screen.getByRole("gridcell", { current: "date" }),
+        ).toBeInTheDocument()
+    })
+}
+
 describe("day preview helpers", () => {
     it("sorts events on a local day by time", () => {
         const later = createCalendarEvent({
@@ -62,6 +70,7 @@ describe("DayPreviewScreen", () => {
         )
 
         renderApp("/calendar")
+        await settleCalendarScreen()
         await user.click(screen.getByRole("gridcell", { current: "date" }))
 
         expect(
@@ -89,6 +98,7 @@ describe("DayPreviewScreen", () => {
         )
 
         renderApp("/calendar")
+        await settleCalendarScreen()
         await user.click(screen.getByRole("gridcell", { current: "date" }))
 
         const link = screen.getByRole("link", { name: "Riverside Park" })
