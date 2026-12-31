@@ -9,13 +9,14 @@ export function stripPathAfterBase(pathname: string, baseLength: number): string
     return stripped || "/"
 }
 
+/** Vite inlines `import.meta.env`, not `import.meta` then `.env`. */
 export function viteBaseUrl(
-    meta: { env?: { BASE_URL?: string } } = import.meta,
+    env: { BASE_URL?: string } | undefined = import.meta.env,
 ): string | undefined {
-    if (typeof meta.env === "undefined")
+    if (typeof env === "undefined")
         return undefined
 
-    return meta.env.BASE_URL
+    return env.BASE_URL
 }
 
 export function routerBasename(): string {

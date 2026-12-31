@@ -12,13 +12,14 @@ export function readViteApiUrlFrom(
     return trimViteEnvValue(env.VITE_API_URL)
 }
 
+/** Vite inlines `import.meta.env`, not `import.meta` then `.env`. */
 export function viteMetaEnv(
-    meta: { env?: { VITE_API_URL?: string } } = import.meta,
+    env: { VITE_API_URL?: string } | undefined = import.meta.env,
 ): { VITE_API_URL?: string } | undefined {
-    if (typeof meta.env === "undefined")
+    if (typeof env === "undefined")
         return undefined
 
-    return meta.env
+    return env
 }
 
 const api = {

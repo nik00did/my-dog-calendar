@@ -32,7 +32,7 @@ describe("config api", () => {
             readViteApiUrlFrom({ VITE_API_URL: "  https://api.test  " }),
         ).toBe("https://api.test")
         expect(
-            viteMetaEnv({ env: { VITE_API_URL: "http://localhost:3000" } }),
+            viteMetaEnv({ VITE_API_URL: "http://localhost:3000" }),
         ).toEqual({
             VITE_API_URL: "http://localhost:3000",
         })
@@ -45,7 +45,8 @@ describe("config api", () => {
         })
 
         expect(viteMetaEnv()).toBeUndefined()
-        expect(viteMetaEnv({ env: undefined })).toBeUndefined()
+        expect(viteMetaEnv(undefined)).toBeUndefined()
         expect(api.url).toBe("")
     })
-})
+}
+)

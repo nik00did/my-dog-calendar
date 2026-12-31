@@ -28,8 +28,8 @@ describe("appPath", () => {
     })
 
     it("reads base URL objects passed to viteBaseUrl", () => {
-        expect(viteBaseUrl({ env: undefined })).toBeUndefined()
-        expect(viteBaseUrl({ env: { BASE_URL: "/my-dog-calendar/" } })).toBe(
+        expect(viteBaseUrl(undefined)).toBeUndefined()
+        expect(viteBaseUrl({ BASE_URL: "/my-dog-calendar/" })).toBe(
             "/my-dog-calendar/",
         )
     })
