@@ -3,6 +3,7 @@ import {
     createCalendarEvent,
     createDogFriend,
     createMyDog,
+    createSavedLocation,
     emptySnapshot,
 } from "@src/domain"
 import { createLocalStorageCalendarStore } from "@src/storage"
@@ -31,11 +32,16 @@ describe("localStorage calendar store", () => {
             traits: ["Friendly"],
             ratings: { sociability: 4 },
         })
+        const park = createSavedLocation({
+            name: "Park",
+            link: "https://maps.example/park",
+        })
         const walk = createCalendarEvent({
             dateTime: "2026-12-09T10:00:00.000Z",
             myDogIds: [nala.id, koda.id],
             dogFriendIds: [mochi.id],
             location: "Park",
+            locationId: park.id,
             notes: "Muddy but fun",
             takeaways: "Shorter loop next time",
             mood: "great",
@@ -45,15 +51,21 @@ describe("localStorage calendar store", () => {
         await store.saveMyDog(nala)
         await store.saveMyDog(koda)
         await store.saveDogFriend(mochi)
+        await store.saveLocation(park)
         await store.saveEvent(walk)
 
         const loaded = await store.load()
 
         expect(loaded.myDogs.map((dog) => dog.name)).toEqual(["Nala", "Koda"])
         expect(loaded.dogFriends[0]?.name).toBe("Mochi")
+        expect(loaded.locations[0]).toMatchObject({
+            name: "Park",
+            link: "https://maps.example/park",
+        })
         expect(loaded.events[0]).toMatchObject({
             type: "walk",
             location: "Park",
+            locationId: park.id,
             mood: "great",
         })
     })
@@ -62,21 +74,39 @@ describe("localStorage calendar store", () => {
         const store = createLocalStorageCalendarStore(createMemoryStorage())
         const dog = createMyDog({ name: "Nala" })
         const friend = createDogFriend({ name: "Mochi" })
+        const park = createSavedLocation({ name: "Park" })
         const event = createCalendarEvent({
             dateTime: "2026-12-09T10:00:00.000Z",
             myDogIds: [dog.id],
+            location: "Park",
+            locationId: park.id,
         })
 
         await store.saveMyDog(dog)
         await store.saveDogFriend(friend)
+        await store.saveLocation(park)
         await store.saveEvent(event)
         await store.saveMyDog({ ...dog, name: "Nala Prime" })
         await store.saveDogFriend({ ...friend, name: "Mochi Prime" })
+        await store.saveLocation({ ...park, name: "Park Prime" })
         await store.saveEvent({ ...event, status: "done" })
 
         expect((await store.load()).myDogs[0]?.name).toBe("Nala Prime")
         expect((await store.load()).dogFriends[0]?.name).toBe("Mochi Prime")
-        expect((await store.load()).events[0]?.status).toBe("done")
+        expect((await store.load()).locations[0]?.name).toBe("Park Prime")
+        expect((await store.load()).events[0]).toMatchObject({
+            status: "done",
+            location: "Park",
+            locationId: park.id,
+        })
+
+        await store.removeLocation(park.id)
+
+        expect((await store.load()).locations).toEqual([])
+        expect((await store.load()).events[0]).toMatchObject({
+            location: "Park",
+            locationId: park.id,
+        })
 
         await store.removeMyDog(dog.id)
         await store.removeDogFriend(friend.id)
@@ -106,6 +136,16 @@ describe("localStorage calendar store", () => {
         expect(await blocked.load()).toEqual(emptySnapshot())
         expect(parseSnapshot(null)).toEqual(emptySnapshot())
         expect(parseSnapshot("")).toEqual(emptySnapshot())
+        expect(
+            parseSnapshot(
+                JSON.stringify({
+                    version: 1,
+                    myDogs: [],
+                    dogFriends: [],
+                    events: [],
+                }),
+            ),
+        ).toEqual(emptySnapshot())
     })
 })
 

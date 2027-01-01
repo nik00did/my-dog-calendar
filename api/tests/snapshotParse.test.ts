@@ -123,6 +123,81 @@ describe("parseCalendarSnapshot", (): void => {
         ).toBeNull()
     })
 
+    it("treats a missing locations collection as empty", (): void => {
+        const parsed = parseCalendarSnapshot({
+            version: 1,
+            myDogs: [],
+            dogFriends: [],
+            events: [],
+        })
+
+        expect(parsed).toEqual(emptySnapshot())
+    })
+
+    it("accepts saved locations and optional locationId on an event", (): void => {
+        const snapshot = sampleSnapshot()
+
+        expect(parseCalendarSnapshot(snapshot)).toEqual(snapshot)
+        expect(
+            parseCalendarSnapshot({
+                ...snapshot,
+                locations: [{ id: "loc-2", name: "Lake" }],
+                events: snapshot.events.map((event) => ({
+                    ...event,
+                    locationId: "loc-2",
+                })),
+            }),
+        ).toEqual({
+            ...snapshot,
+            locations: [{ id: "loc-2", name: "Lake" }],
+            events: snapshot.events.map((event) => ({
+                ...event,
+                locationId: "loc-2",
+            })),
+        })
+    })
+
+    it("keeps an event locationId that is not in the catalog", (): void => {
+        const snapshot = sampleSnapshot()
+        const walk = snapshot.events[0]
+
+        if (!walk)
+            throw new Error("sample snapshot must include an event")
+
+        expect(
+            parseCalendarSnapshot({
+                ...snapshot,
+                locations: [],
+                events: [{ ...walk, locationId: "deleted-park" }],
+            }),
+        ).toEqual({
+            ...snapshot,
+            locations: [],
+            events: [{ ...walk, locationId: "deleted-park" }],
+        })
+    })
+
+    it("rejects invalid locations", (): void => {
+        expect(
+            parseCalendarSnapshot({
+                version: 1,
+                myDogs: [],
+                dogFriends: [],
+                locations: "nope",
+                events: [],
+            }),
+        ).toBeNull()
+        expect(
+            parseCalendarSnapshot({
+                version: 1,
+                myDogs: [],
+                dogFriends: [],
+                locations: [{ id: "loc-1" }],
+                events: [],
+            }),
+        ).toBeNull()
+    })
+
     it("rejects an event with an unknown type", (): void => {
         const snapshot = sampleSnapshot()
         const walk = snapshot.events[0]

@@ -1,5 +1,11 @@
 import config from "@src/config"
-import type { CalendarEvent, CalendarSnapshot, DogFriend, MyDog } from "@src/domain"
+import type {
+    CalendarEvent,
+    CalendarSnapshot,
+    DogFriend,
+    MyDog,
+    SavedLocation,
+} from "@src/domain"
 import {
     parseSnapshot,
     removeById,
@@ -74,6 +80,26 @@ export function createLocalStorageCalendarStore(
                 writeSnapshot(storage, key, {
                     ...snapshot,
                     dogFriends: removeById(snapshot.dogFriends, id),
+                }),
+            )
+        },
+        saveLocation(location: SavedLocation) {
+            const snapshot = readSnapshot(storage, key)
+
+            return Promise.resolve(
+                writeSnapshot(storage, key, {
+                    ...snapshot,
+                    locations: upsertById(snapshot.locations, location),
+                }),
+            )
+        },
+        removeLocation(id: string) {
+            const snapshot = readSnapshot(storage, key)
+
+            return Promise.resolve(
+                writeSnapshot(storage, key, {
+                    ...snapshot,
+                    locations: removeById(snapshot.locations, id),
                 }),
             )
         },

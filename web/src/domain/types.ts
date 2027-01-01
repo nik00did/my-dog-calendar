@@ -20,6 +20,12 @@ export type CalendarEventType = "walk" | "training"
 export type EventStatus = "planned" | "done"
 export type EventMood = "great" | "okay" | "tricky"
 
+export type SavedLocation = {
+    id: string
+    name: string
+    link?: string
+}
+
 export type CalendarEvent = {
     id: string
     type: CalendarEventType
@@ -28,6 +34,7 @@ export type CalendarEvent = {
     travelMinutes?: number
     location?: string
     locationLink?: string
+    locationId?: string
     myDogIds: string[]
     dogFriendIds: string[]
     status: EventStatus
@@ -42,5 +49,6 @@ export type CalendarSnapshot = {
     version: SnapshotVersion
     myDogs: MyDog[]
     dogFriends: DogFriend[]
+    locations: SavedLocation[]
     events: CalendarEvent[]
 }

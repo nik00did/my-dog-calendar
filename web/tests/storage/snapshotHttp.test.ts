@@ -69,6 +69,24 @@ describe("snapshotHttp", () => {
         })
     })
 
+    it("normalizes a GET snapshot that omits locations", async () => {
+        apiFetch.mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: async () => ({
+                version: 1,
+                myDogs: [],
+                dogFriends: [],
+                events: [],
+            }),
+        } as Response)
+
+        await expect(fetchRemoteSnapshot()).resolves.toEqual({
+            ok: true,
+            snapshot: emptySnapshot(),
+        })
+    })
+
     it("rejects GET bodies that are not calendar snapshots", async () => {
         apiFetch.mockResolvedValue({
             ok: true,
