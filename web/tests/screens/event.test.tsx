@@ -46,6 +46,22 @@ async function settleCalendarScreen() {
     })
 }
 
+async function settleEventForm() {
+    await waitFor(() => {
+        expect(
+            screen.getByLabelText("Location").closest("[aria-busy]"),
+        ).toHaveAttribute("aria-busy", "false")
+    })
+}
+
+async function renderEventForm(path: string, store?: CalendarStore) {
+    const view = renderApp(path, store)
+
+    await settleEventForm()
+
+    return view
+}
+
 describe("event date helpers", () => {
     const today = new Date(2026, 4, 6)
 
@@ -162,6 +178,7 @@ describe("EventFormScreen", () => {
         await settleCalendarScreen()
 
         await user.click(screen.getByRole("button", { name: "Add event" }))
+        await settleEventForm()
 
         expect(
             screen.getByRole("heading", { name: "New event" }),
@@ -203,13 +220,13 @@ describe("EventFormScreen", () => {
         ).toBeInTheDocument()
     })
 
-    it("prefills a valid date query and ignores an invalid one", () => {
-        renderApp("/calendar/new?date=2026-05-06")
+    it("prefills a valid date query and ignores an invalid one", async () => {
+        await renderEventForm("/calendar/new?date=2026-05-06")
         expect(screen.getByLabelText("Date")).toHaveValue("2026-05-06")
     })
 
-    it("falls back to today when the date query is invalid", () => {
-        renderApp("/calendar/new?date=nope")
+    it("falls back to today when the date query is invalid", async () => {
+        await renderEventForm("/calendar/new?date=nope")
         expect(screen.getByLabelText("Date")).toHaveValue(
             localDateKey(new Date()),
         )
@@ -218,7 +235,7 @@ describe("EventFormScreen", () => {
     it("saves a walk to localStorage and shows occupancy on the calendar", async () => {
         const user = userEvent.setup()
 
-        renderApp("/calendar/new")
+        await renderEventForm("/calendar/new")
 
         await user.selectOptions(screen.getByLabelText("Friends"), "bella")
         await user.click(screen.getByRole("button", { name: "Add new location" }))
@@ -264,7 +281,7 @@ describe("EventFormScreen", () => {
     it("saves a training event without optional copy", async () => {
         const user = userEvent.setup()
 
-        renderApp("/calendar/new")
+        await renderEventForm("/calendar/new")
 
         await user.click(screen.getByRole("radio", { name: "Training" }))
         await user.click(screen.getByRole("button", { name: "Save" }))
@@ -289,7 +306,7 @@ describe("EventFormScreen", () => {
     it("saves duration and travel minutes from the duration fields", async () => {
         const user = userEvent.setup()
 
-        renderApp("/calendar/new")
+        await renderEventForm("/calendar/new")
 
         fireEvent.change(screen.getByLabelText("Duration"), {
             target: { value: "01:30" },
@@ -324,6 +341,7 @@ describe("EventFormScreen", () => {
 
         await user.click(screen.getByRole("gridcell", { current: "date" }))
         await user.click(await screen.findByRole("button", { name: "Edit" }))
+        await settleEventForm()
 
         expect(
             screen.getByRole("heading", { name: "Edit event" }),
@@ -418,6 +436,7 @@ describe("EventFormScreen", () => {
         await settleCalendarScreen()
 
         await user.click(screen.getByRole("button", { name: "Add event" }))
+        await settleEventForm()
 
         expect(
             screen.getByRole("heading", { name: "New event" }),
@@ -435,7 +454,7 @@ describe("EventFormScreen", () => {
         const saved = createCalendarEvent({ dateTime: when.toISOString() })
 
         await store.saveEvent(saved)
-        renderApp(`/calendar/${saved.id}/edit`)
+        await renderEventForm(`/calendar/${saved.id}/edit`)
         expect(
             await screen.findByRole("button", { name: "Delete" }),
         ).toBeInTheDocument()
@@ -500,6 +519,9 @@ describe("EventFormScreen", () => {
         const { unmount } = renderApp("/calendar/new", store)
 
         expect(await screen.findByLabelText("Location")).toBeInTheDocument()
+        expect(
+            screen.getByLabelText("Location").closest("[aria-busy]"),
+        ).toHaveAttribute("aria-busy", "true")
         unmount()
         resolveLoad(emptySnapshot())
     })
@@ -518,7 +540,7 @@ describe("EventFormScreen", () => {
     it("returns to the calendar from the form back button", async () => {
         const user = userEvent.setup()
 
-        renderApp("/calendar/new")
+        await renderEventForm("/calendar/new")
 
         await user.click(screen.getByRole("button", { name: "Back" }))
 
@@ -531,7 +553,7 @@ describe("EventFormScreen", () => {
     it("persists an optional location link when saving", async () => {
         const user = userEvent.setup()
 
-        renderApp("/calendar/new")
+        await renderEventForm("/calendar/new")
 
         await user.click(screen.getByRole("button", { name: "Add new location" }))
         await user.type(screen.getByLabelText("Location name"), "Park")
@@ -559,7 +581,7 @@ describe("EventFormScreen", () => {
     it("keeps the location dropdown visible while adding a place", async () => {
         const user = userEvent.setup()
 
-        renderApp("/calendar/new")
+        await renderEventForm("/calendar/new")
 
         await user.click(screen.getByRole("button", { name: "Add new location" }))
 
@@ -595,11 +617,7 @@ describe("EventFormScreen", () => {
         })
 
         await store.saveLocation(park)
-        renderApp("/calendar/new", store)
-
-        await waitFor(() => {
-            expect(screen.getByRole("option", { name: "Park" })).toBeInTheDocument()
-        })
+        await renderEventForm("/calendar/new", store)
         await user.selectOptions(screen.getByLabelText("Location"), park.id)
 
         expect(screen.getByLabelText("Location")).toHaveValue(park.id)
@@ -627,14 +645,12 @@ describe("EventFormScreen", () => {
 
         await store.saveLocation(park)
         await store.saveEvent(saved)
-        renderApp(`/calendar/${saved.id}/edit`, store)
+        await renderEventForm(`/calendar/${saved.id}/edit`, store)
 
         expect(
-            await screen.findByRole("heading", { name: "Edit event" }),
+            screen.getByRole("heading", { name: "Edit event" }),
         ).toBeInTheDocument()
-        await waitFor(() => {
-            expect(screen.getByLabelText("Location")).toHaveValue(park.id)
-        })
+        expect(screen.getByLabelText("Location")).toHaveValue(park.id)
     })
 
     it("clears a locationId that is no longer in the catalog", async () => {
@@ -648,14 +664,12 @@ describe("EventFormScreen", () => {
         })
 
         await store.saveEvent(saved)
-        renderApp(`/calendar/${saved.id}/edit`, store)
+        await renderEventForm(`/calendar/${saved.id}/edit`, store)
 
         expect(
-            await screen.findByRole("heading", { name: "Edit event" }),
+            screen.getByRole("heading", { name: "Edit event" }),
         ).toBeInTheDocument()
-        await waitFor(() => {
-            expect(screen.getByLabelText("Location")).toHaveValue("")
-        })
+        expect(screen.getByLabelText("Location")).toHaveValue("")
     })
 
     it("shows a spinner while the new location is saving", async () => {
@@ -674,7 +688,7 @@ describe("EventFormScreen", () => {
             },
         }
 
-        renderApp("/calendar/new", store)
+        await renderEventForm("/calendar/new", store)
         await user.click(screen.getByRole("button", { name: "Add new location" }))
         await user.type(screen.getByLabelText("Location name"), "Park")
         await user.click(screen.getByRole("button", { name: "Add location" }))

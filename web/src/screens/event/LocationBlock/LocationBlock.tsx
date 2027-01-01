@@ -108,7 +108,7 @@ function LocationBlock({ value, onChange }: LocationBlockProps) {
     }
 
     return (
-        <div className={styles.block}>
+        <div className={styles.block} aria-busy={!catalogReady}>
             <Select
                 label="Location"
                 name="locationId"
