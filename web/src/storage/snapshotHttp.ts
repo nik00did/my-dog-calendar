@@ -1,6 +1,6 @@
 import { apiFetch } from "@src/auth"
 import type { CalendarSnapshot } from "@src/domain"
-import { isCalendarSnapshot } from "@src/domain"
+import { asCalendarSnapshot } from "@src/domain"
 
 export type SnapshotHttpResult<T> =
     | { ok: true; snapshot: T }
@@ -28,10 +28,12 @@ export async function fetchRemoteSnapshot(): Promise<RemoteSnapshotResult> {
         return { ok: false, status: response.status }
     }
 
-    if (!isCalendarSnapshot(body))
+    const snapshot = asCalendarSnapshot(body)
+
+    if (!snapshot)
         return { ok: false, status: response.status }
 
-    return { ok: true, snapshot: body }
+    return { ok: true, snapshot }
 }
 
 export async function putRemoteSnapshot(

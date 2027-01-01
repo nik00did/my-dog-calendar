@@ -59,12 +59,20 @@ export function sampleSnapshot(): CalendarSnapshot {
                 ratings: { sociability: 4 },
             },
         ],
+        locations: [
+            {
+                id: "loc-1",
+                name: "Park",
+                link: "https://maps.example/park",
+            },
+        ],
         events: [
             {
                 id: "event-1",
                 type: "walk",
                 dateTime: "2026-12-09T10:00:00.000Z",
                 location: "Park",
+                locationId: "loc-1",
                 myDogIds: ["dog-1"],
                 dogFriendIds: ["friend-1"],
                 status: "done",

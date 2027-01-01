@@ -1,8 +1,10 @@
 import {
+    asCalendarSnapshot,
     createCalendarEvent,
     createDogFriend,
     createId,
     createMyDog,
+    createSavedLocation,
     DEFAULT_EVENT_TYPE,
     emptySnapshot,
     isCalendarEventType,
@@ -18,6 +20,7 @@ describe("domain helpers", () => {
             version: SNAPSHOT_VERSION,
             myDogs: [],
             dogFriends: [],
+            locations: [],
             events: [],
         })
     })
@@ -41,6 +44,21 @@ describe("domain helpers", () => {
 
         expect(friend.traits).toEqual([])
         expect(friend.ratings).toEqual({})
+    })
+
+    it("creates saved locations with ids", () => {
+        const park = createSavedLocation({
+            name: "Park",
+            link: "https://maps.example/park",
+        })
+        const lake = createSavedLocation({ name: "Lake" })
+
+        expect(park.id).not.toBe(lake.id)
+        expect(park).toMatchObject({
+            name: "Park",
+            link: "https://maps.example/park",
+        })
+        expect(lake.name).toBe("Lake")
     })
 
     it("defaults calendar events to type walk", () => {
@@ -121,6 +139,31 @@ describe("domain helpers", () => {
                 dogFriends: [],
             }),
         ).toBe(false)
+        expect(
+            isCalendarSnapshot({
+                version: SNAPSHOT_VERSION,
+                myDogs: [],
+                dogFriends: [],
+                events: [],
+                locations: "nope",
+            }),
+        ).toBe(false)
+        expect(
+            isCalendarSnapshot({
+                version: SNAPSHOT_VERSION,
+                myDogs: [],
+                dogFriends: [],
+                events: [],
+            }),
+        ).toBe(true)
         expect(isCalendarSnapshot(emptySnapshot())).toBe(true)
+        expect(
+            asCalendarSnapshot({
+                version: SNAPSHOT_VERSION,
+                myDogs: [],
+                dogFriends: [],
+                events: [],
+            }),
+        ).toEqual(emptySnapshot())
     })
 })

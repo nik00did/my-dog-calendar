@@ -22,6 +22,12 @@ export type CalendarEventType = "walk" | "training"
 export type EventStatus = "planned" | "done"
 export type EventMood = "great" | "okay" | "tricky"
 
+export type SavedLocation = {
+    id: string
+    name: string
+    link?: string
+}
+
 export type CalendarEvent = {
     id: string
     type: CalendarEventType
@@ -30,6 +36,7 @@ export type CalendarEvent = {
     travelMinutes?: number
     location?: string
     locationLink?: string
+    locationId?: string
     myDogIds: string[]
     dogFriendIds: string[]
     status: EventStatus
@@ -44,6 +51,7 @@ export type CalendarSnapshot = {
     version: SnapshotVersion
     myDogs: MyDog[]
     dogFriends: DogFriend[]
+    locations: SavedLocation[]
     events: CalendarEvent[]
 }
 
@@ -56,6 +64,7 @@ export function emptySnapshot(): CalendarSnapshot {
         version: SNAPSHOT_VERSION,
         myDogs: [],
         dogFriends: [],
+        locations: [],
         events: [],
     }
 }
@@ -152,6 +161,27 @@ function parseMyDog(value: unknown): MyDog | null {
     return dog
 }
 
+function parseSavedLocation(value: unknown): SavedLocation | null {
+    if (!isRecord(value))
+        return null
+
+    if (!isNonEmptyString(value.id) || !isNonEmptyString(value.name))
+        return null
+
+    if (!isOptionalString(value.link))
+        return null
+
+    const location: SavedLocation = {
+        id: value.id,
+        name: value.name,
+    }
+
+    if (typeof value.link === "string")
+        location.link = value.link
+
+    return location
+}
+
 function parseDogFriend(value: unknown): DogFriend | null {
     if (!isRecord(value))
         return null
@@ -219,6 +249,7 @@ function parseCalendarEvent(value: unknown): CalendarEvent | null {
         !isOptionalPositiveMinutes(value.travelMinutes) ||
         !isOptionalString(value.location) ||
         !isOptionalString(value.locationLink) ||
+        !isOptionalString(value.locationId) ||
         !isOptionalString(value.notes) ||
         !isOptionalString(value.takeaways)
     )
@@ -253,6 +284,9 @@ function parseCalendarEvent(value: unknown): CalendarEvent | null {
     if (typeof value.locationLink === "string")
         event.locationLink = value.locationLink
 
+    if (typeof value.locationId === "string")
+        event.locationId = value.locationId
+
     if (typeof value.notes === "string")
         event.notes = value.notes
 
@@ -274,15 +308,25 @@ export function parseCalendarSnapshot(value: unknown): CalendarSnapshot | null {
 
     const myDogs = parseList(value.myDogs, parseMyDog)
     const dogFriends = parseList(value.dogFriends, parseDogFriend)
+    const locations =
+        value.locations === undefined
+            ? []
+            : parseList(value.locations, parseSavedLocation)
     const events = parseList(value.events, parseCalendarEvent)
 
-    if (myDogs === null || dogFriends === null || events === null)
+    if (
+        myDogs === null ||
+        dogFriends === null ||
+        locations === null ||
+        events === null
+    )
         return null
 
     return {
         version: SNAPSHOT_VERSION,
         myDogs,
         dogFriends,
+        locations,
         events,
     }
 }

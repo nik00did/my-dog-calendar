@@ -6,6 +6,7 @@ export type {
     EventMood,
     EventStatus,
     MyDog,
+    SavedLocation,
     SnapshotVersion,
 } from "./types.ts"
 export {
@@ -16,10 +17,12 @@ export {
     SNAPSHOT_VERSION,
 } from "./constants.ts"
 export {
+    asCalendarSnapshot,
     createCalendarEvent,
     createDogFriend,
     createId,
     createMyDog,
+    createSavedLocation,
     emptySnapshot,
     isCalendarEventType,
     isCalendarSnapshot,

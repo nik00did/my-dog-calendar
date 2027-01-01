@@ -66,6 +66,8 @@ function createSyncingStore(): SyncingCalendarStore & {
             dogFriends: [friend],
         }),
         removeDogFriend: async () => emptySnapshot(),
+        saveLocation: async () => emptySnapshot(),
+        removeLocation: async () => emptySnapshot(),
         saveEvent: async () => emptySnapshot(),
         removeEvent: async () => emptySnapshot(),
         hydrate,

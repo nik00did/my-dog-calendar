@@ -2,7 +2,13 @@
  * Local-first snapshot sync (v1 LWW). Product rules: README «Minimal sync»;
  * architecture notes under `storage/` in `.cursor/architecture.md`.
  */
-import type { CalendarEvent, CalendarSnapshot, DogFriend, MyDog } from "@src/domain"
+import type {
+    CalendarEvent,
+    CalendarSnapshot,
+    DogFriend,
+    MyDog,
+    SavedLocation,
+} from "@src/domain"
 import {
     fetchRemoteSnapshot as defaultFetchRemoteSnapshot,
     putRemoteSnapshot as defaultPutRemoteSnapshot,
@@ -76,6 +82,12 @@ export function createSyncingCalendarStore(
         },
         removeDogFriend(id: string) {
             return deps.local.removeDogFriend(id).then(afterMutation)
+        },
+        saveLocation(location: SavedLocation) {
+            return deps.local.saveLocation(location).then(afterMutation)
+        },
+        removeLocation(id: string) {
+            return deps.local.removeLocation(id).then(afterMutation)
         },
         saveEvent(event: CalendarEvent) {
             return deps.local.saveEvent(event).then(afterMutation)

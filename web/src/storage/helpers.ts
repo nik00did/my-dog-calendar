@@ -1,4 +1,4 @@
-import { emptySnapshot, isCalendarSnapshot } from "@src/domain"
+import { asCalendarSnapshot, emptySnapshot } from "@src/domain"
 import type { CalendarSnapshot } from "@src/domain"
 
 export function parseSnapshot(raw: string | null): CalendarSnapshot {
@@ -8,10 +8,7 @@ export function parseSnapshot(raw: string | null): CalendarSnapshot {
     try {
         const parsed: unknown = JSON.parse(raw)
 
-        if (!isCalendarSnapshot(parsed))
-            return emptySnapshot()
-
-        return parsed
+        return asCalendarSnapshot(parsed) ?? emptySnapshot()
     } catch {
         return emptySnapshot()
     }
