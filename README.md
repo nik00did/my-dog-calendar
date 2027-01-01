@@ -6,7 +6,7 @@ Personal dog-walk calendar (mobile-first PWA). Monorepo: `web` + `api`.
 
 | Package | Role |
 | --- | --- |
-| `web/` | Vite + React + TypeScript app (localStorage until G3.3) |
+| `web/` | Vite + React + TypeScript app (localStorage + snapshot sync) |
 | `api/` | Express + MongoDB (snapshot API; browser never talks to Atlas) |
 
 ## Scripts (root)
@@ -30,7 +30,7 @@ npm run build:api
 Pre-commit (Husky): typecheck → test → lint.
 
 CI (GitHub Actions on PR / `main`): typecheck → lint → test:coverage → test:api → build → build:api.  
-Pages deploy is deferred until the app is ready for real use.
+Pages deploy (`.github/workflows/pages.yml`) runs on `main`: static `web` with `VITE_API_URL` baked at build time.
 
 API: `GET /health` → `{ ok, db }`. `GET`/`PUT /snapshot` is the calendar document.  
 Deploy notes (Render + Atlas) are in `api/README.md`.
@@ -77,11 +77,11 @@ First public use = **calendar flow + Home next event**, backed by **snapshot syn
 
 Not multi-device conflict resolution (~two phones, not simultaneous). These rules land in **3.3b**; **3.5** documents them and adds adapter tests — do not invent new behavior there.
 
-**PWA (G4):** not required to ship web + API + DB; **4.1** after HTTPS (e.g. GitHub Pages). Installability on iPhone is the gate for G4, not for backend deploy.
+**PWA (G4):** **4.1** shipped with **v1.2** (`vite-plugin-pwa`, manifest, icons on GitHub Pages HTTPS). **4.2** is polish after real iPhone use.
 
-### v1 implementation order (remaining work)
+### v1 implementation order
 
-Finish **G3.3** client seam before production deploy; optional **G4.1** after static hosting works.
+v1 is **deployed** (releases **v1.1**, **v1.2**). **3.3d** stayed out of v1.
 
 | Step | Slice | Why |
 | --- | --- | --- |
@@ -89,25 +89,25 @@ Finish **G3.3** client seam before production deploy; optional **G4.1** after st
 | 2 | **3.3b** ✅ | Hydrate + `PUT` via `apiFetch` / Bearer; hook after login; **apply the v1 LWW rules above** (do not GET-overwrite pending local) |
 | 3 | **3.3c** ✅ | Loading / saving UI so calendar is not empty before first `GET` |
 | 4 | **3.5** ✅ | Write down those same LWW rules + adapter tests (failed `PUT`, hydrate vs pending local). Do not invent new behavior |
-| 5 | **3.3d** (deferred) | **Not in v1 release.** TanStack Query for `GET /health`, `GET /auth/session` **indicators only** — must not gate `RequireAuth`. WIP saved locally: git stash **`G33, health check`** (apply after v1 deploy or when needed). |
-| 6 | **Local gate** | `dev:stack`, `VITE_API_URL` in `web/.env.local`, login, CRUD events → see `events` in Mongo |
-| 7 | **First deployment** | Atlas → Render API → Pages build with `VITE_API_URL` + `WEB_ORIGINS` (below) |
-| 8 | **4.1** | PWA manifest / icons on HTTPS host |
+| 5 | **3.3d** (deferred) | **Not in v1.** TanStack Query for `GET /health`, `GET /auth/session` **indicators only** — must not gate `RequireAuth`. WIP saved locally: git stash **`G33, health check`** (apply when needed). |
+| 6 | **Local gate** ✅ | `dev:stack`, `VITE_API_URL` in `web/.env.local`, login, CRUD events → see `events` in Mongo |
+| 7 | **First deployment** ✅ | Atlas → Render API → Pages build with `VITE_API_URL` + `WEB_ORIGINS` (below) |
+| 8 | **4.1** ✅ | PWA manifest / icons on HTTPS (v1.2) |
 
-Historical **G2** order for calendar UI is done (2.1 → 2.2 → 2.2b → 2.2c; 2.3 next-event for v1). **2.4+** after v1 is live.
+Historical **G2** order for calendar UI is done (2.1 → 2.2 → 2.2b → 2.2c; 2.3 next-event for v1). **Next product work:** **2.4+** (Dogs / Pack).
 
-**v1 release path** skips **3.3d** for now → **local gate** → **first deployment** → optional **4.1**.
+**v1 release path (done):** skipped **3.3d** → **local gate** → **first deployment** → **4.1**.
 
 **Deferred work (git stash):** slice **3.3d** (React Query + API/session status indicators) — stash message **`G33, health check`**. Restore with `git stash list`, then `git stash apply` (or `pop`) on a branch; finish tests/typecheck, then mark 3.3d done in this plan.
 
-### First deployment (web + API + database)
+### First deployment (web + API + database) ✅
 
-GitHub Pages cannot run Express. Typical split: **static web** + **Render Web Service** + **MongoDB Atlas**. Click-path lives in the personal Cursor playbook (Web + API + Mongo), not in this repo. API env reference: `api/README.md`.
+Done for v1 (Pages + Render + Atlas). GitHub Pages cannot run Express. Typical split: **static web** + **Render Web Service** + **MongoDB Atlas**. Click-path lives in the personal Cursor playbook (Web + API + Mongo), not in this repo. API env reference: `api/README.md`.
 
 1. **Atlas** — cluster, DB user, Network Access for the API host, `MONGODB_URI` with DB name in the path.
 2. **Render** — build from **repo root**: `npm ci && npm run build:api`; start: `npm run start:api`. Env: `MONGODB_URI`, `JWT_SECRET`, `AUTH_USERNAME`, `AUTH_PASSWORD` (or `AUTH_PASSWORD_HASH`), optional `JWT_EXPIRES_IN`, **`WEB_ORIGINS`** = Pages **origin** (`https://<user>.github.io`, no `/<repo>`).
 3. **Smoke** — `GET https://<api>/health` → `{ "ok": true, "db": "up" }`; login + `GET /snapshot` with Bearer.
-4. **GitHub Pages** — enable workflow deploy when v1 gate passes; build `web` with secret **`VITE_API_URL=https://<api>`** (baked at build time). CI currently defers Pages until the app is usable.
+4. **GitHub Pages** ✅ — workflow deploys `web` on `main`; secret **`VITE_API_URL=https://<api>`** is baked at build time.
 5. **Do not** use `AUTH_DISABLED` on a public API. Secrets only in host env / CI — never commit.
 
 Local preflight: `cp api/.env.example api/.env`, `web/.env.local` with `VITE_API_URL=http://localhost:3000`, `npm run dev:stack` (or `dev:all` if Mongo is already up).
@@ -124,12 +124,12 @@ Skeleton like Iron Man 2.0: workspaces, quality from day one, empty app shell.
 | --- | --- |
 | **1.1 Monorepo scaffold** ✅ | Root npm workspaces: `web/` + stub `api/` (package/folder + README stub, no logic). Root scripts: `dev`, `lint`, `typecheck`, `test`, `build`. |
 | **1.2 Tooling** ✅ | ESLint + Prettier + TS in Iron Man style. **Husky pre-commit**: typecheck → test → lint. **Jest** in `web` (TDD-oriented, coverage threshold aiming ~100%). |
-| **1.3 CI** ✅ | GitHub Actions: typecheck, lint, test(+coverage), build on PR/`main`. Pages deploy deferred until the app is usable. |
+| **1.3 CI** ✅ | GitHub Actions: typecheck, lint, test(+coverage), build on PR/`main`. Pages workflow deploys `web` from `main`. |
 | **1.4 App shell** ✅ | React Router + Atomic Design (`shared/ui`) + theme tokens (`light-glass`) + Home/Calendar/Dogs/Notes placeholders. Shells: mobile tabs (&lt;1024) / desktop sidebar (≥1024). Default route: Home. See `.cursor/architecture.md`. |
 | **1.5** | _Skipped._ PWA base moved to **G4** — needs a hosted HTTPS app (iPhone Add to Home Screen). Desktop Chrome install is not a useful proxy. |
 | **1.6 Data contracts** ✅ | Domain types + thin **`localStorage`** adapter (one JSON document + version). Offline is a **backup path**: write a walk note without network, then push to Mongo when online — not a full multi-device/conflict product. At most ~two phones, not simultaneous. No RxDB / IndexedDB / TanStack Query / Redux in this slice (RxDB only if usage later outgrows localStorage). Entities: **`myDogs`** (always a list — owner has **several** dogs; never a singleton) · **`dogFriends`** (many) · **`events`** (`CalendarEvent`, not `Walk` / not DOM `Event`). `CalendarEvent.type`: `"walk"` \| `"training"` (extensible; default `"walk"`). Fields: id, dateTime (ISO), optional location, **`myDogIds[]`** + **`dogFriendIds[]`**, status planned/done, notes, takeaways, optional mood great/okay/tricky, createdAt/updatedAt. Notes live on the event; profiles aggregate events that include that dog. Same store interface later for the API client. |
 
-**Suggested start order (greenfield):** 1.1 → 1.2 → 1.3 → 1.4 → **1.6** → 2.1 → **2.2 persist** → **3.3a** → **3.4a** → **3.3b** (snapshot HTTP with Bearer + v1 LWW) → **3.4b** → **3.4c** → **3.3c** (optional 3.3d with 3.3c, not a login gate) → 2.2b / **2.2c** / 2.3 data / 2.4 → **3.5** (tests of those rules) → first deployment → G4 (PWA once the app is on HTTPS). **Current repo:** calendar + auth done → follow **v1 implementation order** above. Do not expose an unauthenticated snapshot on a public API.
+**Suggested start order (greenfield):** 1.1 → 1.2 → 1.3 → 1.4 → **1.6** → 2.1 → **2.2 persist** → **3.3a** → **3.4a** → **3.3b** (snapshot HTTP with Bearer + v1 LWW) → **3.4b** → **3.4c** → **3.3c** (optional 3.3d with 3.3c, not a login gate) → 2.2b / **2.2c** / 2.3 data / 2.4 → **3.5** (tests of those rules) → first deployment → G4 (PWA once the app is on HTTPS). **Current repo:** v1 is live (calendar + auth + snapshot sync + PWA **4.1**). Next: **2.4** Dogs / Pack. Do not expose an unauthenticated snapshot on a public API.
 
 ### G2 — Core product (local-first UX)
 
@@ -153,7 +153,7 @@ Per slice: tests for storage/domain first, then UI; keep coverage high.
 
 ### G3 — Backend (API + Mongo)
 
-Stub `api/` → a real backend. Frontend stays on **localStorage** until the client seam. **No PWA here.**
+Stub `api/` → a real backend. UI stays **local-first** (localStorage); the G3.3 client seam syncs the same snapshot over HTTP. **PWA is G4** (4.1 shipped with v1.2).
 
 | Slice | What |
 | --- | --- |
@@ -170,11 +170,11 @@ Stub `api/` → a real backend. Frontend stays on **localStorage** until the cli
 
 ### G4 — PWA
 
-After HTTPS (host from G3 or Pages). Separate from backend work.
+On GitHub Pages HTTPS. Separate from backend work. **4.1** is in v1.2; **4.2** waits on real-device feedback.
 
 | Slice | What |
 | --- | --- |
-| **4.1 Base** | `vite-plugin-pwa` + manifest/icons, installable skeleton; verify on iPhone Add to Home Screen. |
+| **4.1 Base** ✅ | `vite-plugin-pwa` + manifest/icons, installable skeleton on GitHub Pages HTTPS (shipped in **v1.2**). |
 | **4.2 Polish** | Offline-ish UX, install flow, mobile polish from feedback. |
 
 ### Process rules (all goals)
@@ -204,4 +204,4 @@ Personal dog calendar: monorepo, localStorage local-first (many dogs, events wit
 
 ## Status
 
-**Development**
+**Development** — v1 already deployed (GitHub Pages + Render API + Atlas). Releases **v1.1** and **v1.2** are live (v1.2 includes PWA **4.1**). Remaining product slices: **2.4** Dogs/Pack, **2.5** event log + Notes, **2.6** desktop split; deferred **3.3d**; optional **4.2**.
