@@ -26,7 +26,7 @@ function CalendarScreen() {
         month: now.getMonth(),
     })
     const [selectedDate, setSelectedDate] = useState<string>()
-    const [events, setEvents] = useState<CalendarEvent[]>([])
+    const [events, setEvents] = useState<CalendarEvent[]>()
 
     useEffect(() => {
         if (!snapshotReady)
@@ -44,7 +44,7 @@ function CalendarScreen() {
         }
     }, [store, location.key, dataRevision, snapshotReady])
 
-    const occupiedDays = occupiedDaysFromEvents(events)
+    const occupiedDays = events ? occupiedDaysFromEvents(events) : []
 
     function handleSelectDay(isoDate: string) {
         setSelectedDate(isoDate)
@@ -65,7 +65,7 @@ function CalendarScreen() {
                     <Icon name="plus" />
                 </Button>
             </div>
-            {!snapshotReady ? (
+            {!snapshotReady || events === undefined ? (
                 <LoadingState label="Loading calendar…" />
             ) : (
                 <MonthCalendar

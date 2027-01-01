@@ -102,10 +102,10 @@ Historical **G2** order for calendar UI is done (2.1 → 2.2 → 2.2b → 2.2c; 
 
 ### First deployment (web + API + database)
 
-GitHub Pages cannot run Express. Typical split: **static web** + **Render Web Service** + **MongoDB Atlas**. Step-by-step: **[deployment-instruction.md](./deployment-instruction.md)**. API env reference: `api/README.md`.
+GitHub Pages cannot run Express. Typical split: **static web** + **Render Web Service** + **MongoDB Atlas**. Click-path lives in the personal Cursor playbook (Web + API + Mongo), not in this repo. API env reference: `api/README.md`.
 
 1. **Atlas** — cluster, DB user, Network Access for the API host, `MONGODB_URI` with DB name in the path.
-2. **Render** — build from **repo root**: `npm ci && npm run build:api`; start: `npm run start:api`. Env: `MONGODB_URI`, `JWT_SECRET`, `AUTH_USERNAME`, `AUTH_PASSWORD` (or `AUTH_PASSWORD_HASH`), optional `JWT_EXPIRES_IN`, **`WEB_ORIGINS`** = Pages URL (comma-separated if several).
+2. **Render** — build from **repo root**: `npm ci && npm run build:api`; start: `npm run start:api`. Env: `MONGODB_URI`, `JWT_SECRET`, `AUTH_USERNAME`, `AUTH_PASSWORD` (or `AUTH_PASSWORD_HASH`), optional `JWT_EXPIRES_IN`, **`WEB_ORIGINS`** = Pages **origin** (`https://<user>.github.io`, no `/<repo>`).
 3. **Smoke** — `GET https://<api>/health` → `{ "ok": true, "db": "up" }`; login + `GET /snapshot` with Bearer.
 4. **GitHub Pages** — enable workflow deploy when v1 gate passes; build `web` with secret **`VITE_API_URL=https://<api>`** (baked at build time). CI currently defers Pages until the app is usable.
 5. **Do not** use `AUTH_DISABLED` on a public API. Secrets only in host env / CI — never commit.

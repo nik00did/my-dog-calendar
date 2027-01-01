@@ -170,7 +170,9 @@ describe("EventFormScreen", () => {
 
         await user.click(screen.getByRole("gridcell", { current: "date" }))
 
-        expect(screen.getByText("No events this day")).toBeInTheDocument()
+        expect(
+            await screen.findByText("No events this day"),
+        ).toBeInTheDocument()
 
         await user.click(screen.getByRole("button", { name: "Back" }))
         await settleCalendarScreen()
@@ -288,7 +290,7 @@ describe("EventFormScreen", () => {
         await settleCalendarScreen()
 
         await user.click(screen.getByRole("gridcell", { current: "date" }))
-        await user.click(screen.getByRole("button", { name: "Edit" }))
+        await user.click(await screen.findByRole("button", { name: "Edit" }))
 
         expect(
             screen.getByRole("heading", { name: "Edit event" }),
@@ -359,7 +361,7 @@ describe("EventFormScreen", () => {
 
         await user.click(screen.getByRole("gridcell", { current: "date" }))
 
-        expect(screen.getByText("2 events")).toBeInTheDocument()
+        expect(await screen.findByText("2 events")).toBeInTheDocument()
         expect(screen.getByText("Training")).toBeInTheDocument()
         expect(screen.getByText("Morning trail")).toBeInTheDocument()
         expect(screen.getByText(/Later park/)).toBeInTheDocument()
@@ -452,6 +454,7 @@ describe("EventFormScreen", () => {
                 screen.getByRole("heading", { name: "Calendar" }),
             ).toBeInTheDocument()
         })
+        await settleCalendarScreen()
     })
 
     it("returns to the calendar from the form back button", async () => {
@@ -464,6 +467,7 @@ describe("EventFormScreen", () => {
         expect(
             screen.getByRole("heading", { name: "Calendar" }),
         ).toBeInTheDocument()
+        await settleCalendarScreen()
     })
 
     it("persists an optional location link when saving", async () => {

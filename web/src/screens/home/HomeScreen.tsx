@@ -40,8 +40,13 @@ function HomeScreen() {
         }
     }, [store, location.key, dataRevision, snapshotReady])
 
-    const next = snapshot ? nextUpcomingEvent(snapshot.events) : undefined
-    const card = next && snapshot ? nextEventCard(next, snapshot) : undefined
+    const snapshotLoaded = snapshotReady && snapshot !== undefined
+    const next = snapshotLoaded
+        ? nextUpcomingEvent(snapshot.events)
+        : undefined
+    const card = next && snapshotLoaded
+        ? nextEventCard(next, snapshot)
+        : undefined
 
     return (
         <div className={styles.screen}>
@@ -49,7 +54,7 @@ function HomeScreen() {
                 Home
             </Text>
 
-            {!snapshotReady ? (
+            {!snapshotLoaded ? (
                 <LoadingState label="Loading calendar…" />
             ) : card ? (
                 <section className={styles.card} aria-label={card.kindLabel}>
@@ -93,7 +98,7 @@ function HomeScreen() {
                 </section>
             )}
 
-            {snapshotReady && !isDisabledDogFriendSection ? (
+            {snapshotLoaded && !isDisabledDogFriendSection ? (
                 <section className={styles.friends}>
                     <div className={styles.friendsHeader}>
                         <Text as="h2" size="lg" weight="semibold">

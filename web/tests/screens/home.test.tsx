@@ -151,9 +151,9 @@ describe("HomeScreen", () => {
         renderHome()
 
         expect(screen.getByRole("heading", { name: "Home" })).toBeInTheDocument()
-        await waitFor(() => {
-            expect(screen.getByText("No upcoming events")).toBeInTheDocument()
-        })
+        expect(
+            await screen.findByText("No upcoming events"),
+        ).toBeInTheDocument()
         expect(
             screen.queryByRole("button", { name: "Edit event" }),
         ).not.toBeInTheDocument()
@@ -205,15 +205,12 @@ describe("HomeScreen", () => {
             }),
         )
         await store.saveEvent(saved)
+        const card = nextEventCard(saved, await store.load())
         renderHome()
 
-        const card = nextEventCard(saved, await store.load())
-
-        await waitFor(() => {
-            expect(
-                screen.getByRole("region", { name: card.kindLabel }),
-            ).toBeInTheDocument()
-        })
+        expect(
+            await screen.findByRole("region", { name: card.kindLabel }),
+        ).toBeInTheDocument()
         expect(screen.getByText(card.whenLabel)).toBeInTheDocument()
         expect(screen.getByText(card.time)).toBeInTheDocument()
         expect(screen.getByText(card.location!.label)).toBeInTheDocument()

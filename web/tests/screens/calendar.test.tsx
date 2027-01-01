@@ -77,13 +77,12 @@ describe("CalendarScreen", () => {
         )
 
         expect(screen.getByRole("heading", { name: "Calendar" })).toBeInTheDocument()
-        expect(screen.getByRole("heading", { name: title })).toBeInTheDocument()
-
-        await waitFor(() => {
-            expect(
-                screen.getByRole("gridcell", { current: "date" }),
-            ).toBeInTheDocument()
-        })
+        expect(
+            await screen.findByRole("heading", { name: title }),
+        ).toBeInTheDocument()
+        expect(
+            screen.getByRole("gridcell", { current: "date" }),
+        ).toBeInTheDocument()
 
         await user.click(screen.getByRole("gridcell", { current: "date" }))
         expect(
