@@ -3,7 +3,10 @@ import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
 import AppRouter from "@src/app/router"
 import { AppProviders } from "../helpers/appProviders.tsx"
-import { createCalendarEvent } from "@src/domain"
+import {
+    createCalendarEvent,
+    createSavedLocation,
+} from "@src/domain"
 import { DEFAULT_EVENT_TIME } from "@src/screens/event/constants.ts"
 import {
     clockFromDurationMinutes,
@@ -11,6 +14,7 @@ import {
     eventDateTime,
     formValuesFromEvent,
     isIsoDateKey,
+    locationSelectOptions,
     optionalDurationMinutesFromClock,
     optionalText,
     parseClockTime,
@@ -116,6 +120,7 @@ describe("event date helpers", () => {
             travel: "00:30",
             location: "Lake",
             locationLink: "https://maps.example/park",
+            locationId: "",
             notes: "Ball",
         })
         expect(formValuesFromEvent(bare)).toMatchObject({
@@ -126,8 +131,21 @@ describe("event date helpers", () => {
             travel: "00:00",
             location: "",
             locationLink: "",
+            locationId: "",
             notes: "",
         })
+    })
+
+    it("builds location select options with a none row", () => {
+        const park = createSavedLocation({ name: "Park" })
+
+        expect(locationSelectOptions([])).toEqual([
+            { value: "", label: "None" },
+        ])
+        expect(locationSelectOptions([park])).toEqual([
+            { value: "", label: "None" },
+            { value: park.id, label: "Park" },
+        ])
     })
 })
 
@@ -157,6 +175,10 @@ describe("EventFormScreen", () => {
         expect(screen.getByLabelText("Duration")).toHaveValue("01:00")
         expect(screen.getByLabelText("Travel time")).toHaveValue("00:00")
         expect(screen.getByLabelText("Friends")).toHaveValue("")
+        expect(screen.getByLabelText("Location")).toHaveValue("")
+        expect(
+            screen.queryByLabelText("Location name"),
+        ).not.toBeInTheDocument()
         expect(
             screen.queryByRole("button", { name: "Delete" }),
         ).not.toBeInTheDocument()
@@ -199,7 +221,14 @@ describe("EventFormScreen", () => {
         renderApp("/calendar/new")
 
         await user.selectOptions(screen.getByLabelText("Friends"), "bella")
+        await user.click(screen.getByRole("button", { name: "Add new location" }))
         await user.type(screen.getByLabelText("Location name"), "Riverside Park")
+        await user.click(screen.getByRole("button", { name: "Add location" }))
+        await waitFor(() => {
+            expect(
+                screen.queryByLabelText("Location name"),
+            ).not.toBeInTheDocument()
+        })
         await user.type(screen.getByLabelText("Notes"), "Bring water")
         await user.click(screen.getByRole("button", { name: "Save" }))
 
@@ -216,12 +245,16 @@ describe("EventFormScreen", () => {
             ).toBeTruthy()
         })
 
-        const saved = (await createLocalStorageCalendarStore().load()).events[0]
+        const snapshot = await createLocalStorageCalendarStore().load()
+        const saved = snapshot.events[0]
+        const park = snapshot.locations[0]
 
+        expect(park?.name).toBe("Riverside Park")
         expect(saved).toMatchObject({
             type: "walk",
             status: "planned",
             location: "Riverside Park",
+            locationId: park?.id,
             notes: "Bring water",
             myDogIds: [],
             dogFriendIds: [],
@@ -301,17 +334,21 @@ describe("EventFormScreen", () => {
         expect(screen.getByLabelText("Date")).toHaveValue(localDateKey(when))
         expect(screen.getByLabelText("Time")).toHaveValue("10:00")
         expect(screen.getByLabelText("Duration")).toHaveValue("01:00")
-        expect(screen.getByLabelText("Location name")).toHaveValue(
-            "Riverside Park",
-        )
+        expect(screen.getByLabelText("Location")).toHaveValue("")
         expect(screen.getByLabelText("Notes")).toHaveValue("Bring water")
         expect(screen.getByRole("radio", { name: "Walk" })).toHaveAttribute(
             "aria-checked",
             "true",
         )
 
-        await user.clear(screen.getByLabelText("Location name"))
+        await user.click(screen.getByRole("button", { name: "Add new location" }))
         await user.type(screen.getByLabelText("Location name"), "Lake Path")
+        await user.click(screen.getByRole("button", { name: "Add location" }))
+        await waitFor(() => {
+            expect(
+                screen.queryByLabelText("Location name"),
+            ).not.toBeInTheDocument()
+        })
         await user.click(screen.getByRole("radio", { name: "Training" }))
         await user.click(screen.getByRole("button", { name: "Save" }))
 
@@ -446,6 +483,27 @@ describe("EventFormScreen", () => {
         resolveLoad(emptySnapshot())
     })
 
+    it("ignores a late catalog load after the form unmounts", async () => {
+        let resolveLoad: (value: ReturnType<typeof emptySnapshot>) => void = () =>
+            undefined
+        const loadPromise = new Promise<ReturnType<typeof emptySnapshot>>(
+            (resolve) => {
+                resolveLoad = resolve
+            },
+        )
+        const base = createLocalStorageCalendarStore()
+        const store: CalendarStore = {
+            ...base,
+            load: () => loadPromise,
+        }
+
+        const { unmount } = renderApp("/calendar/new", store)
+
+        expect(await screen.findByLabelText("Location")).toBeInTheDocument()
+        unmount()
+        resolveLoad(emptySnapshot())
+    })
+
     it("returns to the calendar when the event id is missing", async () => {
         renderApp("/calendar/missing-id/edit")
 
@@ -475,14 +533,167 @@ describe("EventFormScreen", () => {
 
         renderApp("/calendar/new")
 
+        await user.click(screen.getByRole("button", { name: "Add new location" }))
+        await user.type(screen.getByLabelText("Location name"), "Park")
         await user.type(
             screen.getByLabelText("Location link"),
             "https://maps.example/park",
         )
+        await user.click(screen.getByRole("button", { name: "Add location" }))
+        await waitFor(() => {
+            expect(
+                screen.queryByLabelText("Location name"),
+            ).not.toBeInTheDocument()
+        })
         await user.click(screen.getByRole("button", { name: "Save" }))
 
-        const saved = (await createLocalStorageCalendarStore().load()).events[0]
+        const snapshot = await createLocalStorageCalendarStore().load()
+        const saved = snapshot.events[0]
 
+        expect(saved.location).toBe("Park")
         expect(saved.locationLink).toBe("https://maps.example/park")
+        expect(saved.locationId).toBe(snapshot.locations[0]?.id)
+        expect(snapshot.locations[0]?.link).toBe("https://maps.example/park")
+    })
+
+    it("keeps the location dropdown visible while adding a place", async () => {
+        const user = userEvent.setup()
+
+        renderApp("/calendar/new")
+
+        await user.click(screen.getByRole("button", { name: "Add new location" }))
+
+        expect(screen.getByLabelText("Location")).toBeInTheDocument()
+        expect(screen.getByLabelText("Location name")).toBeInTheDocument()
+        expect(screen.getByLabelText("Location link")).toBeInTheDocument()
+        expect(
+            screen.getByRole("button", { name: "Add location" }),
+        ).toBeDisabled()
+        expect(
+            screen.getByRole("button", { name: "Cancel new location" }),
+        ).toBeInTheDocument()
+
+        await user.click(
+            screen.getByRole("button", { name: "Cancel new location" }),
+        )
+
+        expect(
+            screen.queryByLabelText("Location name"),
+        ).not.toBeInTheDocument()
+        expect(screen.getByLabelText("Location")).toBeInTheDocument()
+        expect(
+            screen.getByRole("button", { name: "Add new location" }),
+        ).toBeInTheDocument()
+    })
+
+    it("selects a saved location on the event and can clear it", async () => {
+        const user = userEvent.setup()
+        const store = createLocalStorageCalendarStore()
+        const park = createSavedLocation({
+            name: "Park",
+            link: "https://maps.example/park",
+        })
+
+        await store.saveLocation(park)
+        renderApp("/calendar/new", store)
+
+        await waitFor(() => {
+            expect(screen.getByRole("option", { name: "Park" })).toBeInTheDocument()
+        })
+        await user.selectOptions(screen.getByLabelText("Location"), park.id)
+
+        expect(screen.getByLabelText("Location")).toHaveValue(park.id)
+
+        await user.selectOptions(screen.getByLabelText("Location"), "")
+        await user.click(screen.getByRole("button", { name: "Save" }))
+
+        const saved = (await store.load()).events[0]
+
+        expect(saved.location).toBeUndefined()
+        expect(saved.locationLink).toBeUndefined()
+        expect(saved.locationId).toBeUndefined()
+    })
+
+    it("prefills the location dropdown from a saved locationId", async () => {
+        const store = createLocalStorageCalendarStore()
+        const park = createSavedLocation({ name: "Park" })
+        const when = new Date()
+        when.setHours(10, 0, 0, 0)
+        const saved = createCalendarEvent({
+            dateTime: when.toISOString(),
+            location: "Park",
+            locationId: park.id,
+        })
+
+        await store.saveLocation(park)
+        await store.saveEvent(saved)
+        renderApp(`/calendar/${saved.id}/edit`, store)
+
+        expect(
+            await screen.findByRole("heading", { name: "Edit event" }),
+        ).toBeInTheDocument()
+        await waitFor(() => {
+            expect(screen.getByLabelText("Location")).toHaveValue(park.id)
+        })
+    })
+
+    it("clears a locationId that is no longer in the catalog", async () => {
+        const store = createLocalStorageCalendarStore()
+        const when = new Date()
+        when.setHours(10, 0, 0, 0)
+        const saved = createCalendarEvent({
+            dateTime: when.toISOString(),
+            location: "Old park",
+            locationId: "deleted-park",
+        })
+
+        await store.saveEvent(saved)
+        renderApp(`/calendar/${saved.id}/edit`, store)
+
+        expect(
+            await screen.findByRole("heading", { name: "Edit event" }),
+        ).toBeInTheDocument()
+        await waitFor(() => {
+            expect(screen.getByLabelText("Location")).toHaveValue("")
+        })
+    })
+
+    it("shows a spinner while the new location is saving", async () => {
+        const user = userEvent.setup()
+        const base = createLocalStorageCalendarStore()
+        let release: () => void = () => undefined
+        const gate = new Promise<void>((resolve) => {
+            release = resolve
+        })
+        const store: CalendarStore = {
+            ...base,
+            async saveLocation(location) {
+                await gate
+
+                return base.saveLocation(location)
+            },
+        }
+
+        renderApp("/calendar/new", store)
+        await user.click(screen.getByRole("button", { name: "Add new location" }))
+        await user.type(screen.getByLabelText("Location name"), "Park")
+        await user.click(screen.getByRole("button", { name: "Add location" }))
+
+        expect(
+            screen.getByRole("status", { name: "Saving location…" }),
+        ).toBeInTheDocument()
+        expect(screen.getByLabelText("Location")).toBeInTheDocument()
+        expect(
+            screen.queryByLabelText("Location name"),
+        ).not.toBeInTheDocument()
+
+        release()
+
+        await waitFor(() => {
+            expect(
+                screen.queryByRole("status", { name: "Saving location…" }),
+            ).not.toBeInTheDocument()
+        })
+        expect(screen.getByLabelText("Location")).not.toHaveValue("")
     })
 })

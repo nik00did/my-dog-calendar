@@ -223,9 +223,7 @@ describe("HomeScreen", () => {
             screen.getByRole("heading", { name: "Edit event" }),
         ).toBeInTheDocument()
         await waitFor(() => {
-            expect(screen.getByLabelText("Location name")).toHaveValue(
-                "Riverside Park",
-            )
+            expect(screen.getByLabelText("Location")).toBeInTheDocument()
         })
     })
 

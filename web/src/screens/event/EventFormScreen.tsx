@@ -18,6 +18,7 @@ import TextArea from "@src/shared/ui/atoms/TextArea"
 import TextInput from "@src/shared/ui/atoms/TextInput"
 import LoadingState from "@src/shared/ui/molecules/LoadingState"
 import SegmentedControl from "@src/shared/ui/molecules/SegmentedControl"
+import LocationBlock, { EMPTY_EVENT_LOCATION } from "./LocationBlock"
 import {
     DEFAULT_EVENT_DURATION,
     DEFAULT_EVENT_TIME,
@@ -49,6 +50,7 @@ function initialFormValues(
         travel: DEFAULT_EVENT_TRAVEL,
         location: "",
         locationLink: "",
+        locationId: "",
         notes: "",
     }
 }
@@ -68,28 +70,30 @@ function EventFormScreen() {
     const [duration, setDuration] = useState(initial.duration)
     const [travel, setTravel] = useState(initial.travel)
     const [friendId, setFriendId] = useState("")
-    const [location, setLocation] = useState(initial.location)
-    const [locationLink, setLocationLink] = useState(initial.locationLink)
+    const [eventLocation, setEventLocation] = useState(EMPTY_EVENT_LOCATION)
     const [notes, setNotes] = useState(initial.notes)
     const [saving, setSaving] = useState(false)
 
     useEffect(() => {
-        if (!eventId) {
-            setExisting(undefined)
-            setEditResolved(true)
-
-            return
-        }
-
         if (!snapshotReady)
             return
 
         let cancelled = false
-        setEditResolved(false)
+
+        if (eventId)
+            setEditResolved(false)
+        else
+            setEditResolved(true)
 
         void store.load().then((snapshot) => {
             if (cancelled)
                 return
+
+            if (!eventId) {
+                setExisting(undefined)
+
+                return
+            }
 
             const found = snapshot.events.find((event) => event.id === eventId)
 
@@ -116,8 +120,11 @@ function EventFormScreen() {
         setTime(values.time)
         setDuration(values.duration)
         setTravel(values.travel)
-        setLocation(values.location)
-        setLocationLink(values.locationLink)
+        setEventLocation({
+            locationId: values.locationId,
+            location: values.location,
+            locationLink: values.locationLink,
+        })
         setNotes(values.notes)
     }, [existing])
 
@@ -128,8 +135,9 @@ function EventFormScreen() {
             type: eventType,
             durationMinutes: optionalDurationMinutesFromClock(duration),
             travelMinutes: optionalDurationMinutesFromClock(travel),
-            location: optionalText(location),
-            locationLink: optionalText(locationLink),
+            location: optionalText(eventLocation.location),
+            locationLink: optionalText(eventLocation.locationLink),
+            locationId: optionalText(eventLocation.locationId),
             notes: optionalText(notes),
         }
 
@@ -234,19 +242,9 @@ function EventFormScreen() {
                     onChange={setFriendId}
                     options={MOCK_FRIEND_OPTIONS}
                 />
-                <TextInput
-                    label="Location name"
-                    name="location"
-                    value={location}
-                    placeholder="Park, trail…"
-                    onChange={setLocation}
-                />
-                <TextInput
-                    label="Location link"
-                    name="locationLink"
-                    value={locationLink}
-                    placeholder="Maps link or address"
-                    onChange={setLocationLink}
+                <LocationBlock
+                    value={eventLocation}
+                    onChange={setEventLocation}
                 />
                 <TextArea
                     label="Notes"
