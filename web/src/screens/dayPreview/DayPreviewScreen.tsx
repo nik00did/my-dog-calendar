@@ -23,17 +23,11 @@ function DayPreviewScreen() {
     const { date: dateParam } = useParams()
     const isoDate = resolveDayParam(dateParam)
     const [view, setView] = useState<DayPreviewViewMode>("list")
-    const [events, setEvents] = useState<CalendarEvent[]>([])
+    const [events, setEvents] = useState<CalendarEvent[]>()
     const [revision, setRevision] = useState(0)
 
     useEffect(() => {
-        if (!isoDate) {
-            setEvents([])
-
-            return
-        }
-
-        if (!snapshotReady)
+        if (!isoDate || !snapshotReady)
             return
 
         let cancelled = false
@@ -57,7 +51,6 @@ function DayPreviewScreen() {
         return null
 
     const title = formatDayTitle(isoDate)
-    const empty = events.length === 0
 
     function goCreate() {
         navigate(`/calendar/new?date=${isoDate}`)
@@ -90,9 +83,9 @@ function DayPreviewScreen() {
                 />
             </div>
             <div className={styles.body}>
-                {!snapshotReady ? (
+                {!snapshotReady || events === undefined ? (
                     <LoadingState label="Loading day…" />
-                ) : empty ? (
+                ) : events.length === 0 ? (
                     <EmptyDayPanel showAdd onAdd={goCreate} />
                 ) : view === "schedule" ? (
                     <DayScheduleTimeline

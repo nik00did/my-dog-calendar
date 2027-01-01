@@ -101,7 +101,7 @@ describe("DayPreviewScreen", () => {
         await settleCalendarScreen()
         await user.click(screen.getByRole("gridcell", { current: "date" }))
 
-        const link = screen.getByRole("link", { name: "Riverside Park" })
+        const link = await screen.findByRole("link", { name: "Riverside Park" })
 
         expect(link).toHaveAttribute("href", "https://maps.example/riverside")
     })
@@ -118,6 +118,7 @@ describe("DayPreviewScreen", () => {
         )
 
         renderApp(`/calendar/day/${localDateKey(when)}`)
+        await screen.findByText("Walk")
         await user.click(screen.getByRole("button", { name: "Show schedule" }))
 
         expect(screen.getByLabelText("Day schedule")).toBeInTheDocument()
@@ -134,6 +135,7 @@ describe("DayPreviewScreen", () => {
             createCalendarEvent({ dateTime: when.toISOString() }),
         )
         renderApp(`/calendar/day/${localDateKey(when)}`)
+        await screen.findByRole("button", { name: "Edit" })
 
         await user.click(screen.getByRole("button", { name: "Show schedule" }))
         expect(screen.getByLabelText("Day schedule")).toBeInTheDocument()
@@ -176,7 +178,9 @@ describe("DayPreviewScreen", () => {
 
         renderApp(`/calendar/day/${past}`)
 
-        expect(screen.getByText("No events this day")).toBeInTheDocument()
+        expect(
+            await screen.findByText("No events this day"),
+        ).toBeInTheDocument()
         expect(screen.getAllByRole("button", { name: "Add event" }).length).toBeGreaterThan(0)
     })
 
@@ -188,6 +192,7 @@ describe("DayPreviewScreen", () => {
                 screen.getByRole("heading", { name: "Calendar" }),
             ).toBeInTheDocument()
         })
+        await screen.findByRole("gridcell", { current: "date" })
     })
 
     it("navigates to new event with the day query from Add", async () => {
@@ -262,6 +267,7 @@ describe("DayPreviewScreen", () => {
         )
 
         renderApp(`/calendar/day/${localDateKey(when)}`)
+        await screen.findByText("Walk")
         await user.click(screen.getByRole("button", { name: "Show schedule" }))
         await user.click(
             screen.getByRole("button", { name: "Walk 1 hr Riverside Park" }),
@@ -283,6 +289,7 @@ describe("DayPreviewScreen", () => {
         )
 
         renderApp("/calendar/day/2020-01-15")
+        await screen.findByText("Walk")
         await user.click(screen.getByRole("button", { name: "Show schedule" }))
         await user.click(
             screen.getByRole("button", { name: "Walk 1 hr Old park" }),

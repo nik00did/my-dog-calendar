@@ -17,7 +17,7 @@ function renderRouter(initialEntry = "/") {
 }
 
 describe("App shell", () => {
-    it("defaults to the Home screen in the mobile shell", () => {
+    it("defaults to the Home screen in the mobile shell", async () => {
         mockMatchMedia(false)
         renderRouter("/")
 
@@ -25,6 +25,9 @@ describe("App shell", () => {
             screen.getByRole("heading", { name: "Home" }),
         ).toBeInTheDocument()
         expect(screen.getByRole("navigation", { name: "Primary" })).toBeInTheDocument()
+        expect(
+            await screen.findByText("No upcoming events"),
+        ).toBeInTheDocument()
     })
 
     it("navigates between primary routes", async () => {
@@ -32,11 +35,13 @@ describe("App shell", () => {
         const user = userEvent.setup()
 
         renderRouter("/")
+        await screen.findByText("No upcoming events")
 
         await user.click(screen.getByRole("link", { name: "Calendar" }))
         expect(
             screen.getByRole("heading", { name: "Calendar" }),
         ).toBeInTheDocument()
+        await screen.findByRole("gridcell", { current: "date" })
 
         await user.click(screen.getByRole("link", { name: "Dogs" }))
         expect(
@@ -49,16 +54,19 @@ describe("App shell", () => {
         ).toBeInTheDocument()
     })
 
-    it("redirects unknown routes to Home", () => {
+    it("redirects unknown routes to Home", async () => {
         mockMatchMedia(false)
         renderRouter("/missing")
 
         expect(
             screen.getByRole("heading", { name: "Home" }),
         ).toBeInTheDocument()
+        expect(
+            await screen.findByText("No upcoming events"),
+        ).toBeInTheDocument()
     })
 
-    it("uses the desktop shell above the breakpoint", () => {
+    it("uses the desktop shell above the breakpoint", async () => {
         mockMatchMedia(true)
         renderRouter("/")
 
@@ -66,14 +74,20 @@ describe("App shell", () => {
         expect(
             screen.getByRole("heading", { name: "Home" }),
         ).toBeInTheDocument()
+        expect(
+            await screen.findByText("No upcoming events"),
+        ).toBeInTheDocument()
     })
 
-    it("boots the full App tree", () => {
+    it("boots the full App tree", async () => {
         mockMatchMedia(false)
         render(<App />)
 
         expect(
             screen.getByRole("heading", { name: "Home" }),
+        ).toBeInTheDocument()
+        expect(
+            await screen.findByText("No upcoming events"),
         ).toBeInTheDocument()
     })
 })
