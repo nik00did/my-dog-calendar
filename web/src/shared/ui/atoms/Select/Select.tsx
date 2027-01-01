@@ -11,29 +11,44 @@ function Select({
     options,
     name,
     className,
+    action,
 }: SelectProps) {
     const id = useId()
+    const fieldLabel = (
+        <label htmlFor={id}>
+            <Text as="span" size="sm" weight="medium">
+                {label}
+            </Text>
+        </label>
+    )
+
+    const select = (
+        <select
+            id={id}
+            className={styles.input}
+            name={name}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+        >
+            {options.map((option) => (
+                <option key={option.value || option.label} value={option.value}>
+                    {option.label}
+                </option>
+            ))}
+        </select>
+    )
 
     return (
         <div className={joinClassNames(styles.field, className)}>
-            <label htmlFor={id}>
-                <Text as="span" size="sm" weight="medium">
-                    {label}
-                </Text>
-            </label>
-            <select
-                id={id}
-                className={styles.input}
-                name={name}
-                value={value}
-                onChange={(event) => onChange(event.target.value)}
-            >
-                {options.map((option) => (
-                    <option key={option.value || option.label} value={option.value}>
-                        {option.label}
-                    </option>
-                ))}
-            </select>
+            {fieldLabel}
+            {action ? (
+                <div className={styles.controlRow}>
+                    {select}
+                    {action}
+                </div>
+            ) : (
+                select
+            )}
         </div>
     )
 }

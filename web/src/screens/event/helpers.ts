@@ -1,8 +1,10 @@
-import type { CalendarEvent } from "@src/domain"
+import type { CalendarEvent, SavedLocation } from "@src/domain"
+import type { SelectOption } from "@src/shared/ui/atoms/Select"
 import { localDateKey } from "@src/shared/utils"
 import {
     DEFAULT_EVENT_DURATION,
     DEFAULT_EVENT_TRAVEL,
+    NONE_SELECT_OPTION,
 } from "./constants.ts"
 
 const ISO_DATE_KEY = /^\d{4}-\d{2}-\d{2}$/
@@ -91,6 +93,18 @@ export function clockTimeFromDate(date: Date): string {
     return `${hours}:${minutes}`
 }
 
+export function locationSelectOptions(
+    locations: readonly SavedLocation[],
+): SelectOption[] {
+    return [
+        NONE_SELECT_OPTION,
+        ...locations.map((item) => ({
+            value: item.id,
+            label: item.name,
+        })),
+    ]
+}
+
 export function formValuesFromEvent(event: CalendarEvent): {
     type: CalendarEvent["type"]
     date: string
@@ -99,6 +113,7 @@ export function formValuesFromEvent(event: CalendarEvent): {
     travel: string
     location: string
     locationLink: string
+    locationId: string
     notes: string
 } {
     const when = new Date(event.dateTime)
@@ -115,6 +130,7 @@ export function formValuesFromEvent(event: CalendarEvent): {
             DEFAULT_EVENT_TRAVEL,
         location: event.location ?? "",
         locationLink: event.locationLink ?? "",
+        locationId: event.locationId ?? "",
         notes: event.notes ?? "",
     }
 }

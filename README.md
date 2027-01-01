@@ -118,8 +118,8 @@ Next public batch after **v1.2**. Ship **together** (one release), not as separa
 | # | Task | Why |
 | --- | --- | --- |
 | 0 | **Version** `0.1.0` → **`1.2.0`** ✅ | Catch up `package.json` to the **already shipped** GitHub release. Same files, no product change. |
-| 1 | **2.2d** schema | `locations[]` on snapshot + API parser + store, before any form UI |
-| 2 | **2.2d** event-form UI | Dropdown of saved places; Add new location = today’s name + link fields |
+| 1 | **2.2d** schema ✅ | `locations[]` on snapshot + API parser + store, before any form UI |
+| 2 | **2.2d** event-form UI ✅ | Dropdown of saved places; plus reveals name + link under the dropdown; Add location saves the catalog row |
 | 3 | **2.4a** Dogs list | Replace `/dogs` placeholder (My dogs + Dog friends) |
 | 4 | **2.4b** Dogs CRUD | Create/edit/delete; persist via existing store |
 | 5 | **2.4c** Friend profile | Mockup D: traits, ratings, walk notes from events |
@@ -188,7 +188,7 @@ Calendar visual polish (cells, gradient, tab bar) stays in 2.1 — do not reopen
 | **2.2b Event edit** ✅ | Same screen, `/calendar/:eventId/edit`. Until **2.2c**: occupied day → earliest event on that day; plus / empty day stay create. Prefill from `store.load().events` by id. Missing id → back to calendar. Upsert via `saveEvent`. Edit: Delete (left) removes the event then returns to calendar; Save stays on the right. Create has no Delete. |
 | **2.2c Day preview** ✅ | Cell click → `/calendar/day/:date` (schedule + list toggle in header). Schedule: full 0–23 hour grid (scrollable, scroll focuses first event); one hour row per event block. Full height between header and tab bar. Empty day + Add; header plus → create with that date. Event tap → edit; list Edit / Delete inline (any date, including past). Calendar plus stays create. Replaces occupied→edit / empty→create. |
 | **2.3 Home** ✅ (v1) | Pack hub; not a Today tab. **Next event** reads the store: soonest `dateTime` ≥ now (empty card if none); tap through to edit. **v1:** enough for release. Friends carousel **disabled** until **2.4** (`isDisabledDogFriendSection`). |
-| **2.2d Saved locations** | **v1.3.** Reusable place catalog on the snapshot (`locations[]`: id, name, link). Event form: dropdown of saved places by default; **Add new location** shows today’s name + link fields, appends to the catalog, and selects it. Events still store `location` / `locationLink` (copy on pick). Schema + API parser + store in the same slice — details in **Release v1.3**. |
+| **2.2d Saved locations** ✅ | **v1.3.** Reusable place catalog on the snapshot (`locations[]`: id, name, link). Event form: dropdown of saved places by default; plus reveals name + link under the dropdown, **Add location** appends to the catalog and selects it. Events still store `location` / `locationLink` (copy on pick). Schema + API parser + store in the same slice — details in **Release v1.3**. |
 | **2.4 Dogs / Pack** | **v1.3.** **My dogs** (plural) + friends list; create/edit; friend profile (traits, ratings). |
 | **2.5 Event log + Notes** | Post-event form (notes, takeaways, mood — walk-first); journal / history from profiles. |
 | **2.6 Desktop layout** | Secondary: sidebar/split (mockup F), last; do not block mobile. |
