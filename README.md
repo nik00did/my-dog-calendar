@@ -117,7 +117,7 @@ Next public batch after **v1.2**. Ship **together** (one release), not as separa
 
 | # | Task | Why |
 | --- | --- | --- |
-| 0 | **Version** `0.1.0` → **`1.2.0`** | Catch up `package.json` to the **already shipped** GitHub release. Same files, no product change. |
+| 0 | **Version** `0.1.0` → **`1.2.0`** ✅ | Catch up `package.json` to the **already shipped** GitHub release. Same files, no product change. |
 | 1 | **2.2d** schema | `locations[]` on snapshot + API parser + store, before any form UI |
 | 2 | **2.2d** event-form UI | Dropdown of saved places; Add new location = today’s name + link fields |
 | 3 | **2.4a** Dogs list | Replace `/dogs` placeholder (My dogs + Dog friends) |
