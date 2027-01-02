@@ -12,6 +12,8 @@ export type IconName =
     | "list"
     | "eye"
     | "eyeOff"
+    | "copy"
+    | "check"
 
 export type IconProps = {
     name: IconName
