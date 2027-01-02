@@ -109,7 +109,8 @@ Next public batch after **v1.2**. Ship **together** (one release), not as separa
 | --- | --- |
 | **2.4** Dogs / Pack — my dogs + friends list, CRUD, friend profile | **2.5** — post-event log, Notes journal |
 | **2.2d** Saved locations — favorite place catalog + event-form picker | **2.6** — desktop split layout |
-| Same snapshot sync (GET/PUT `/snapshot`, v1 LWW) | **4.2** — PWA polish after real iPhone use |
+| **2.2e** Copy location URL — AddressLink copy button when a link is present | **4.2** — PWA polish after real iPhone use |
+| Same snapshot sync (GET/PUT `/snapshot`, v1 LWW) | Native share sheet, copy on the event form, AddressLink in schedule blocks, toasts |
 | **Version bump** (micro) — `package.json` `0.1.0` → `1.2.0` now, `1.3.0` on ship | |
 | **3.3d** Health Query — indicators only; apply stash `G33, health check` | |
 
@@ -120,6 +121,7 @@ Next public batch after **v1.2**. Ship **together** (one release), not as separa
 | 0 | **Version** `0.1.0` → **`1.2.0`** ✅ | Catch up `package.json` to the **already shipped** GitHub release. Same files, no product change. |
 | 1 | **2.2d** schema ✅ | `locations[]` on snapshot + API parser + store, before any form UI |
 | 2 | **2.2d** event-form UI ✅ | Dropdown of saved places; plus reveals name + link under the dropdown; Add location saves the catalog row |
+| 2e | **2.2e** Copy location URL | Mini copy control on `AddressLink`; Home and day list inherit it. No `href` → no button |
 | 3 | **2.4a** Dogs list | Replace `/dogs` placeholder (My dogs + Dog friends) |
 | 4 | **2.4b** Dogs CRUD | Create/edit/delete; persist via existing store |
 | 5 | **2.4c** Friend profile | Mockup D: traits, ratings, walk notes from events |
@@ -142,6 +144,15 @@ Today each event stores free-text `location` + `locationLink` on the form. That 
 - **Out of 2.2d:** map picker, geocoding, sharing places across users, a separate Locations tab.
 
 Design the snapshot shape **before** the form: web `domain` types, API `parseCalendarSnapshot`, and adapter tests must agree, or old clients / old Mongo docs will 400 on `PUT`.
+
+**2.2e Copy location URL** (UI only — no schema or API):
+
+Home and day-preview list already render places through `AddressLink` (`label` + optional `href`). What is missing is a way to copy that URL (Maps link or resolved search URL) to send it elsewhere.
+
+- **UI:** after the location label, a small icon button copies `href` to the clipboard. Finger-sized hit target (~44px), visually quiet (muted glyph, not the accent `Button` icon circle). `aria-label` plus a short `aria-live` “copied” confirmation — no toast system.
+- **When:** button only if `href` is set. Location name without a link stays text-only, same as today. Call sites already pass `href` only when `locationLink` exists; they do not change contract.
+- **Copy value:** the resolved URL already on `href` (absolute `https://…` as stored, or Google Maps search from `resolveLocationHref`). Do not copy the place name. `AddressLink` stays presentational — no domain import.
+- **Out of 2.2e:** native share sheet, copy control on the event-form `LocationBlock` inputs, swapping schedule blocks to `AddressLink`, a global toast.
 
 ### First deployment (web + API + database) ✅
 
@@ -172,7 +183,7 @@ Skeleton like Iron Man 2.0: workspaces, quality from day one, empty app shell.
 | **1.5** | _Skipped._ PWA base moved to **G4** — needs a hosted HTTPS app (iPhone Add to Home Screen). Desktop Chrome install is not a useful proxy. |
 | **1.6 Data contracts** ✅ | Domain types + thin **`localStorage`** adapter (one JSON document + version). Offline is a **backup path**: write a walk note without network, then push to Mongo when online — not a full multi-device/conflict product. At most ~two phones, not simultaneous. No RxDB / IndexedDB / TanStack Query / Redux in this slice (RxDB only if usage later outgrows localStorage). Entities: **`myDogs`** (always a list — owner has **several** dogs; never a singleton) · **`dogFriends`** (many) · **`events`** (`CalendarEvent`, not `Walk` / not DOM `Event`). `CalendarEvent.type`: `"walk"` \| `"training"` (extensible; default `"walk"`). Fields: id, dateTime (ISO), optional location, **`myDogIds[]`** + **`dogFriendIds[]`**, status planned/done, notes, takeaways, optional mood great/okay/tricky, createdAt/updatedAt. Notes live on the event; profiles aggregate events that include that dog. Same store interface later for the API client. |
 
-**Suggested start order (greenfield):** 1.1 → 1.2 → 1.3 → 1.4 → **1.6** → 2.1 → **2.2 persist** → **3.3a** → **3.4a** → **3.3b** (snapshot HTTP with Bearer + v1 LWW) → **3.4b** → **3.4c** → **3.3c** (optional 3.3d with 3.3c, not a login gate) → 2.2b / **2.2c** / 2.3 data / 2.4 → **3.5** (tests of those rules) → first deployment → G4 (PWA once the app is on HTTPS). **Current repo:** v1 is live (calendar + auth + snapshot sync + PWA **4.1**). Next: **v1.3** (**2.4** Dogs / Pack + **2.2d** saved locations + **3.3d** + version bump). Do not expose an unauthenticated snapshot on a public API.
+**Suggested start order (greenfield):** 1.1 → 1.2 → 1.3 → 1.4 → **1.6** → 2.1 → **2.2 persist** → **3.3a** → **3.4a** → **3.3b** (snapshot HTTP with Bearer + v1 LWW) → **3.4b** → **3.4c** → **3.3c** (optional 3.3d with 3.3c, not a login gate) → 2.2b / **2.2c** / 2.3 data / 2.4 → **3.5** (tests of those rules) → first deployment → G4 (PWA once the app is on HTTPS). **Current repo:** v1 is live (calendar + auth + snapshot sync + PWA **4.1**). Next: **v1.3** (**2.4** Dogs / Pack + **2.2d** saved locations + **2.2e** copy location URL + **3.3d** + version bump). Do not expose an unauthenticated snapshot on a public API.
 
 ### G2 — Core product (local-first UX)
 
@@ -189,6 +200,7 @@ Calendar visual polish (cells, gradient, tab bar) stays in 2.1 — do not reopen
 | **2.2c Day preview** ✅ | Cell click → `/calendar/day/:date` (schedule + list toggle in header). Schedule: full 0–23 hour grid (scrollable, scroll focuses first event); one hour row per event block. Full height between header and tab bar. Empty day + Add; header plus → create with that date. Event tap → edit; list Edit / Delete inline (any date, including past). Calendar plus stays create. Replaces occupied→edit / empty→create. |
 | **2.3 Home** ✅ (v1) | Pack hub; not a Today tab. **Next event** reads the store: soonest `dateTime` ≥ now (empty card if none); tap through to edit. **v1:** enough for release. Friends carousel **disabled** until **2.4** (`isDisabledDogFriendSection`). |
 | **2.2d Saved locations** ✅ | **v1.3.** Reusable place catalog on the snapshot (`locations[]`: id, name, link). Event form: dropdown of saved places by default; plus reveals name + link under the dropdown, **Add location** appends to the catalog and selects it. Events still store `location` / `locationLink` (copy on pick). Schema + API parser + store in the same slice — details in **Release v1.3**. |
+| **2.2e Copy location URL** | **v1.3.** `AddressLink`: mini copy button writes `href` to the clipboard when a link is present. Home and day-preview list inherit it; no `href` → no button. No snapshot/API change — details in **Release v1.3**. |
 | **2.4 Dogs / Pack** | **v1.3.** **My dogs** (plural) + friends list; create/edit; friend profile (traits, ratings). |
 | **2.5 Event log + Notes** | Post-event form (notes, takeaways, mood — walk-first); journal / history from profiles. |
 | **2.6 Desktop layout** | Secondary: sidebar/split (mockup F), last; do not block mobile. |
@@ -248,4 +260,4 @@ Personal dog calendar: monorepo, localStorage local-first (many dogs, events wit
 
 ## Status
 
-**Development** — v1 already deployed (GitHub Pages + Render API + Atlas). Releases **v1.1** and **v1.2** are live (v1.2 includes PWA **4.1**). **Next release: v1.3** (one batch: **2.4** Dogs/Pack + **2.2d** saved locations + **3.3d** Health Query + **version bump**). Later: **2.5**, **2.6**; optional **4.2**.
+**Development** — v1 already deployed (GitHub Pages + Render API + Atlas). Releases **v1.1** and **v1.2** are live (v1.2 includes PWA **4.1**). **Next release: v1.3** (one batch: **2.4** Dogs/Pack + **2.2d** saved locations + **2.2e** copy location URL + **3.3d** Health Query + **version bump**). Later: **2.5**, **2.6**; optional **4.2**.
