@@ -110,6 +110,7 @@ Next public batch after **v1.2**. Ship **together** (one release), not as separa
 | **2.4** Dogs / Pack — my dogs + friends list, CRUD, friend profile | **2.5** — post-event log, Notes journal |
 | **2.2d** Saved locations — favorite place catalog + event-form picker | **2.6** — desktop split layout |
 | **2.2e** Copy location URL — AddressLink copy button when a link is present | **4.2** — PWA polish after real iPhone use |
+| **2.1a** Monday-first week — month grid starts on Monday (no locale/setting) | |
 | Same snapshot sync (GET/PUT `/snapshot`, v1 LWW) | Native share sheet, copy on the event form, AddressLink in schedule blocks, toasts |
 | **Version bump** (micro) — `package.json` `0.1.0` → `1.2.0` now, `1.3.0` on ship | |
 | **3.3d** Health Query — indicators only; apply stash `G33, health check` | |
@@ -122,6 +123,7 @@ Next public batch after **v1.2**. Ship **together** (one release), not as separa
 | 1 | **2.2d** schema ✅ | `locations[]` on snapshot + API parser + store, before any form UI |
 | 2 | **2.2d** event-form UI ✅ | Dropdown of saved places; plus reveals name + link under the dropdown; Add location saves the catalog row |
 | 2e | **2.2e** Copy location URL ✅ | Generic `LinkCopyButton` on `AddressLink`; Home and day list inherit it. No `href` → no button |
+| 2f | **2.1a** Monday-first calendar | Weekday row Mon–Sun; grid padded from Monday. Hardcoded; no locale or user setting |
 | 3 | **2.4a** Dogs list | Replace `/dogs` placeholder (My dogs + Dog friends) |
 | 4 | **2.4b** Dogs CRUD | Create/edit/delete; persist via existing store |
 | 5 | **2.4c** Friend profile | Mockup D: traits, ratings, walk notes from events |
@@ -154,6 +156,10 @@ Home and day-preview list already render places through `AddressLink` (`label` +
 - **Copy value:** the resolved URL already on `href` (absolute `https://…` as stored, or Google Maps search from `resolveLocationHref`). Do not copy the place name. `AddressLink` stays presentational — no domain import.
 - **Out of 2.2e:** native share sheet, copy control on the event-form `LocationBlock` inputs, swapping schedule blocks to `AddressLink`, a global toast.
 
+**2.1a Monday-first week** (UI only — no schema or API):
+
+Month grid today is Sunday-first (`WEEKDAY_LABELS` + `buildMonthGrid` via `Date.getDay()`). Switch the default to **Monday** so the weekday row is Mon–Sun and padded cells align to Monday. Hardcoded; no locale, config, or `weekStartsOn` prop. Day-preview titles (“Sunday, May 17”) stay as they are.
+
 ### First deployment (web + API + database) ✅
 
 Done for v1 (Pages + Render + Atlas). GitHub Pages cannot run Express. Typical split: **static web** + **Render Web Service** + **MongoDB Atlas**. Click-path lives in the personal Cursor playbook (Web + API + Mongo), not in this repo. API env reference: `api/README.md`.
@@ -183,7 +189,7 @@ Skeleton like Iron Man 2.0: workspaces, quality from day one, empty app shell.
 | **1.5** | _Skipped._ PWA base moved to **G4** — needs a hosted HTTPS app (iPhone Add to Home Screen). Desktop Chrome install is not a useful proxy. |
 | **1.6 Data contracts** ✅ | Domain types + thin **`localStorage`** adapter (one JSON document + version). Offline is a **backup path**: write a walk note without network, then push to Mongo when online — not a full multi-device/conflict product. At most ~two phones, not simultaneous. No RxDB / IndexedDB / TanStack Query / Redux in this slice (RxDB only if usage later outgrows localStorage). Entities: **`myDogs`** (always a list — owner has **several** dogs; never a singleton) · **`dogFriends`** (many) · **`events`** (`CalendarEvent`, not `Walk` / not DOM `Event`). `CalendarEvent.type`: `"walk"` \| `"training"` (extensible; default `"walk"`). Fields: id, dateTime (ISO), optional location, **`myDogIds[]`** + **`dogFriendIds[]`**, status planned/done, notes, takeaways, optional mood great/okay/tricky, createdAt/updatedAt. Notes live on the event; profiles aggregate events that include that dog. Same store interface later for the API client. |
 
-**Suggested start order (greenfield):** 1.1 → 1.2 → 1.3 → 1.4 → **1.6** → 2.1 → **2.2 persist** → **3.3a** → **3.4a** → **3.3b** (snapshot HTTP with Bearer + v1 LWW) → **3.4b** → **3.4c** → **3.3c** (optional 3.3d with 3.3c, not a login gate) → 2.2b / **2.2c** / 2.3 data / 2.4 → **3.5** (tests of those rules) → first deployment → G4 (PWA once the app is on HTTPS). **Current repo:** v1 is live (calendar + auth + snapshot sync + PWA **4.1**). Next: **v1.3** (**2.4** Dogs / Pack + **2.2d** saved locations + **2.2e** copy location URL + **3.3d** + version bump). Do not expose an unauthenticated snapshot on a public API.
+**Suggested start order (greenfield):** 1.1 → 1.2 → 1.3 → 1.4 → **1.6** → 2.1 → **2.2 persist** → **3.3a** → **3.4a** → **3.3b** (snapshot HTTP with Bearer + v1 LWW) → **3.4b** → **3.4c** → **3.3c** (optional 3.3d with 3.3c, not a login gate) → 2.2b / **2.2c** / 2.3 data / 2.4 → **3.5** (tests of those rules) → first deployment → G4 (PWA once the app is on HTTPS). **Current repo:** v1 is live (calendar + auth + snapshot sync + PWA **4.1**). Next: **v1.3** (**2.4** Dogs / Pack + **2.2d** saved locations + **2.2e** copy location URL + **2.1a** Monday-first week + **3.3d** + version bump). Do not expose an unauthenticated snapshot on a public API.
 
 ### G2 — Core product (local-first UX)
 
@@ -195,6 +201,7 @@ Calendar visual polish (cells, gradient, tab bar) stays in 2.1 — do not reopen
 | Slice | What |
 | --- | --- |
 | **2.1 Calendar UI** ✅ | Month grid first (mockup A, minus Week/Month toggle and dog chips): prev/next, month title, today highlight, occupancy dots (`walk` blue / `training` green). Reads the store (empty is fine). Full-width, responsive. Any day opens day preview. |
+| **2.1a Monday-first week** | **v1.3.** Month grid and weekday labels start on Monday. Hardcoded; no locale or user setting — details in **Release v1.3**. |
 | **2.2 Event create (local)** ✅ | Create-form UI (`/calendar/new`, plus / day click). Save writes `createCalendarEvent` → `store.saveEvent`. Date+time → `dateTime` (local ISO). Default `type: "walk"`, `status: "planned"`. Location/notes from the form. Mock friends are not written to `dogFriendIds` (2.4). After Save → `/calendar`; occupancy from a live snapshot. Store stays **sync**. |
 | **2.2b Event edit** ✅ | Same screen, `/calendar/:eventId/edit`. Until **2.2c**: occupied day → earliest event on that day; plus / empty day stay create. Prefill from `store.load().events` by id. Missing id → back to calendar. Upsert via `saveEvent`. Edit: Delete (left) removes the event then returns to calendar; Save stays on the right. Create has no Delete. |
 | **2.2c Day preview** ✅ | Cell click → `/calendar/day/:date` (schedule + list toggle in header). Schedule: full 0–23 hour grid (scrollable, scroll focuses first event); one hour row per event block. Full height between header and tab bar. Empty day + Add; header plus → create with that date. Event tap → edit; list Edit / Delete inline (any date, including past). Calendar plus stays create. Replaces occupied→edit / empty→create. |
@@ -260,4 +267,4 @@ Personal dog calendar: monorepo, localStorage local-first (many dogs, events wit
 
 ## Status
 
-**Development** — v1 already deployed (GitHub Pages + Render API + Atlas). Releases **v1.1** and **v1.2** are live (v1.2 includes PWA **4.1**). **Next release: v1.3** (one batch: **2.4** Dogs/Pack + **2.2d** saved locations + **2.2e** copy location URL + **3.3d** Health Query + **version bump**). Later: **2.5**, **2.6**; optional **4.2**.
+**Development** — v1 already deployed (GitHub Pages + Render API + Atlas). Releases **v1.1** and **v1.2** are live (v1.2 includes PWA **4.1**). **Next release: v1.3** (one batch: **2.4** Dogs/Pack + **2.2d** saved locations + **2.2e** copy location URL + **2.1a** Monday-first week + **3.3d** Health Query + **version bump**). Later: **2.5**, **2.6**; optional **4.2**.
