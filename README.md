@@ -123,7 +123,7 @@ Next public batch after **v1.2**. Ship **together** (one release), not as separa
 | 1 | **2.2d** schema ✅ | `locations[]` on snapshot + API parser + store, before any form UI |
 | 2 | **2.2d** event-form UI ✅ | Dropdown of saved places; plus reveals name + link under the dropdown; Add location saves the catalog row |
 | 2e | **2.2e** Copy location URL ✅ | Generic `LinkCopyButton` on `AddressLink`; Home and day list inherit it. No `href` → no button |
-| 2f | **2.1a** Monday-first calendar | Weekday row Mon–Sun; grid padded from Monday. Hardcoded; no locale or user setting |
+| 2f | **2.1a** Monday-first calendar ✅ | Weekday row Mon–Sun; grid padded from Monday. Hardcoded; no locale or user setting |
 | 3 | **2.4a** Dogs list | Replace `/dogs` placeholder (My dogs + Dog friends) |
 | 4 | **2.4b** Dogs CRUD | Create/edit/delete; persist via existing store |
 | 5 | **2.4c** Friend profile | Mockup D: traits, ratings, walk notes from events |
@@ -158,7 +158,7 @@ Home and day-preview list already render places through `AddressLink` (`label` +
 
 **2.1a Monday-first week** (UI only — no schema or API):
 
-Month grid today is Sunday-first (`WEEKDAY_LABELS` + `buildMonthGrid` via `Date.getDay()`). Switch the default to **Monday** so the weekday row is Mon–Sun and padded cells align to Monday. Hardcoded; no locale, config, or `weekStartsOn` prop. Day-preview titles (“Sunday, May 17”) stay as they are.
+Month grid is **Monday-first**: weekday row Mon–Sun; `buildMonthGrid` pads from Monday via `(getDay() + 6) % 7`. Hardcoded; no locale, config, or `weekStartsOn` prop. Day-preview titles (“Sunday, May 17”) stay as they are.
 
 ### First deployment (web + API + database) ✅
 
@@ -201,7 +201,7 @@ Calendar visual polish (cells, gradient, tab bar) stays in 2.1 — do not reopen
 | Slice | What |
 | --- | --- |
 | **2.1 Calendar UI** ✅ | Month grid first (mockup A, minus Week/Month toggle and dog chips): prev/next, month title, today highlight, occupancy dots (`walk` blue / `training` green). Reads the store (empty is fine). Full-width, responsive. Any day opens day preview. |
-| **2.1a Monday-first week** | **v1.3.** Month grid and weekday labels start on Monday. Hardcoded; no locale or user setting — details in **Release v1.3**. |
+| **2.1a Monday-first week** ✅ | **v1.3.** Month grid and weekday labels start on Monday. Hardcoded; no locale or user setting — details in **Release v1.3**. |
 | **2.2 Event create (local)** ✅ | Create-form UI (`/calendar/new`, plus / day click). Save writes `createCalendarEvent` → `store.saveEvent`. Date+time → `dateTime` (local ISO). Default `type: "walk"`, `status: "planned"`. Location/notes from the form. Mock friends are not written to `dogFriendIds` (2.4). After Save → `/calendar`; occupancy from a live snapshot. Store stays **sync**. |
 | **2.2b Event edit** ✅ | Same screen, `/calendar/:eventId/edit`. Until **2.2c**: occupied day → earliest event on that day; plus / empty day stay create. Prefill from `store.load().events` by id. Missing id → back to calendar. Upsert via `saveEvent`. Edit: Delete (left) removes the event then returns to calendar; Save stays on the right. Create has no Delete. |
 | **2.2c Day preview** ✅ | Cell click → `/calendar/day/:date` (schedule + list toggle in header). Schedule: full 0–23 hour grid (scrollable, scroll focuses first event); one hour row per event block. Full height between header and tab bar. Empty day + Add; header plus → create with that date. Event tap → edit; list Edit / Delete inline (any date, including past). Calendar plus stays create. Replaces occupied→edit / empty→create. |
