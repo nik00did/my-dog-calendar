@@ -8,16 +8,16 @@ import {
 } from "@src/shared/ui/organisms/MonthCalendar/helpers.ts"
 
 describe("MonthCalendar helpers", () => {
-    it("builds a Sunday-first May 2025 grid", () => {
+    it("builds a Monday-first May 2025 grid", () => {
         const cells = buildMonthGrid(2025, 4, new Date(2025, 4, 14))
 
         expect(formatMonthTitle(2025, 4)).toBe("May 2025")
         expect(cells).toHaveLength(35)
         expect(cells[0]).toMatchObject({
-            isoDate: "2025-04-27",
+            isoDate: "2025-04-28",
             inCurrentMonth: false,
         })
-        expect(cells[4]).toMatchObject({
+        expect(cells[3]).toMatchObject({
             isoDate: "2025-05-01",
             inCurrentMonth: true,
         })
@@ -56,6 +56,11 @@ describe("MonthCalendar", () => {
         expect(
             screen.getByRole("heading", { name: "May 2025" }),
         ).toBeInTheDocument()
+        expect(
+            [...screen.getByText("Mon").parentElement!.children].map(
+                (node) => node.textContent,
+            ),
+        ).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
         expect(screen.getByRole("gridcell", { current: "date" })).toHaveTextContent(
             "14",
         )
