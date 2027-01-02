@@ -11,8 +11,13 @@ export const EVENT_TYPE_OPTIONS: readonly SegmentedControlOption[] = [
     { value: "training" satisfies CalendarEventType, label: "Training" },
 ]
 
+export const NONE_SELECT_OPTION: SelectOption = {
+    value: "",
+    label: "None",
+}
+
 export const MOCK_FRIEND_OPTIONS: readonly SelectOption[] = [
-    { value: "", label: "None" },
+    NONE_SELECT_OPTION,
     { value: "bella", label: "Bella" },
     { value: "rex", label: "Rex" },
     { value: "nala", label: "Nala" },

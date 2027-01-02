@@ -1,0 +1,20 @@
+.block,
+.add {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.toggle {
+    flex: 0 0 auto;
+}
+
+.saving {
+    display: grid;
+    place-items: center;
+    min-height: 2.5rem;
+}
+
+.addButton {
+    justify-self: start;
+}

@@ -13,6 +13,7 @@ import type {
     EventMood,
     EventStatus,
     MyDog,
+    SavedLocation,
 } from "./types.ts"
 
 export function createId(): string {
@@ -43,6 +44,7 @@ export function emptySnapshot(): CalendarSnapshot {
         version: SNAPSHOT_VERSION,
         myDogs: [],
         dogFriends: [],
+        locations: [],
         events: [],
     }
 }
@@ -53,12 +55,27 @@ export function isCalendarSnapshot(value: unknown): value is CalendarSnapshot {
 
     const candidate = value as Partial<CalendarSnapshot>
 
-    return (
-        candidate.version === SNAPSHOT_VERSION &&
-        Array.isArray(candidate.myDogs) &&
-        Array.isArray(candidate.dogFriends) &&
-        Array.isArray(candidate.events)
+    if (
+        candidate.version !== SNAPSHOT_VERSION ||
+        !Array.isArray(candidate.myDogs) ||
+        !Array.isArray(candidate.dogFriends) ||
+        !Array.isArray(candidate.events)
     )
+        return false
+
+    return (
+        candidate.locations === undefined || Array.isArray(candidate.locations)
+    )
+}
+
+export function asCalendarSnapshot(value: unknown): CalendarSnapshot | undefined {
+    if (!isCalendarSnapshot(value))
+        return undefined
+
+    return {
+        ...value,
+        locations: value.locations ?? [],
+    }
 }
 
 export function isCalendarEventType(value: string): value is CalendarEventType {
@@ -95,6 +112,17 @@ export function createDogFriend(input: {
     }
 }
 
+export function createSavedLocation(input: {
+    name: string
+    link?: string
+}): SavedLocation {
+    return {
+        id: createId(),
+        name: input.name,
+        link: input.link,
+    }
+}
+
 export function createCalendarEvent(input: {
     dateTime: string
     type?: CalendarEventType
@@ -102,6 +130,7 @@ export function createCalendarEvent(input: {
     travelMinutes?: number
     location?: string
     locationLink?: string
+    locationId?: string
     myDogIds?: string[]
     dogFriendIds?: string[]
     status?: EventStatus
@@ -119,6 +148,7 @@ export function createCalendarEvent(input: {
         travelMinutes: input.travelMinutes,
         location: input.location,
         locationLink: input.locationLink,
+        locationId: input.locationId,
         myDogIds: input.myDogIds ?? [],
         dogFriendIds: input.dogFriendIds ?? [],
         status: input.status ?? "planned",

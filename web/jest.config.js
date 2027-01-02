@@ -27,6 +27,10 @@ export default {
             "<rootDir>/src/shared/ui/atoms/TextArea/index.ts",
         "^@src/shared/ui/atoms/Select$":
             "<rootDir>/src/shared/ui/atoms/Select/index.ts",
+        "^@src/shared/ui/molecules/AddressLink$":
+            "<rootDir>/src/shared/ui/molecules/AddressLink/index.ts",
+        "^@src/shared/ui/molecules/LinkCopyButton$":
+            "<rootDir>/src/shared/ui/molecules/LinkCopyButton/index.ts",
         "^@src/shared/ui/molecules/Carousel$":
             "<rootDir>/src/shared/ui/molecules/Carousel/index.ts",
         "^@src/shared/ui/molecules/SegmentedControl$":

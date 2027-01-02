@@ -18,6 +18,7 @@ async function loadDocument(id: string): Promise<CalendarSnapshot | undefined> {
             version: doc.version,
             myDogs: doc.myDogs,
             dogFriends: doc.dogFriends,
+            locations: doc.locations,
             events: doc.events,
         }) ?? undefined
     )
@@ -36,6 +37,7 @@ async function migrateLegacyDefaultToOwner(): Promise<CalendarSnapshot | undefin
             version: legacy.version,
             myDogs: legacy.myDogs,
             dogFriends: legacy.dogFriends,
+            locations: legacy.locations,
             events: legacy.events,
         },
         { upsert: true },
@@ -67,6 +69,7 @@ export function createMongoSnapshotStore(): SnapshotStore {
                     version: snapshot.version,
                     myDogs: snapshot.myDogs,
                     dogFriends: snapshot.dogFriends,
+                    locations: snapshot.locations,
                     events: snapshot.events,
                 },
                 { upsert: true },

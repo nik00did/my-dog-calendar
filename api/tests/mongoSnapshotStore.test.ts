@@ -4,6 +4,7 @@ import { OWNER_SUB } from "../src/auth/constants.js"
 import { createApp } from "../src/app.js"
 import { createTestAuthConfig } from "../src/auth/config.js"
 import { connectDb, disconnectDb, isDbConnected } from "../src/db/connect.js"
+import { CalendarModel } from "../src/db/calendarModel.js"
 import {
     createMongoSnapshotStore,
     resetCalendarDocuments,
@@ -34,6 +35,20 @@ describe("mongo snapshot store", (): void => {
         const store = createMongoSnapshotStore()
 
         expect(await store.load(OWNER_SUB)).toEqual(emptySnapshot())
+    })
+
+    it("loads a legacy document without locations as an empty catalog", async (): Promise<void> => {
+        await CalendarModel.collection.insertOne({
+            _id: OWNER_SUB,
+            version: 1,
+            myDogs: [],
+            dogFriends: [],
+            events: [],
+        } as never)
+
+        expect(await createMongoSnapshotStore().load(OWNER_SUB)).toEqual(
+            emptySnapshot(),
+        )
     })
 
     it("round-trips a snapshot through Mongo", async (): Promise<void> => {

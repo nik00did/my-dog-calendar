@@ -214,6 +214,9 @@ describe("HomeScreen", () => {
         expect(screen.getByText(card.whenLabel)).toBeInTheDocument()
         expect(screen.getByText(card.time)).toBeInTheDocument()
         expect(screen.getByText(card.location!.label)).toBeInTheDocument()
+        expect(
+            screen.queryByRole("button", { name: "Copy link" }),
+        ).not.toBeInTheDocument()
         expect(screen.getByText("No dogs selected")).toBeInTheDocument()
         expect(screen.queryByText("Next training")).not.toBeInTheDocument()
 
@@ -223,9 +226,7 @@ describe("HomeScreen", () => {
             screen.getByRole("heading", { name: "Edit event" }),
         ).toBeInTheDocument()
         await waitFor(() => {
-            expect(screen.getByLabelText("Location name")).toHaveValue(
-                "Riverside Park",
-            )
+            expect(screen.getByLabelText("Location")).toBeInTheDocument()
         })
     })
 
@@ -247,6 +248,9 @@ describe("HomeScreen", () => {
         expect(link).toHaveAttribute("href", "https://maps.example/riverside")
         expect(link).toHaveAttribute("target", "_blank")
         expect(link).toHaveAttribute("rel", "noopener noreferrer")
+        expect(
+            screen.getByRole("button", { name: "Copy link" }),
+        ).toBeInTheDocument()
     })
 
     it("omits location when the next event has none", async () => {

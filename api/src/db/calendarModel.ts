@@ -7,6 +7,7 @@ export type CalendarDocument = {
     version: number
     myDogs: unknown[]
     dogFriends: unknown[]
+    locations: unknown[]
     events: unknown[]
 }
 
@@ -16,6 +17,7 @@ const calendarSchema = new mongoose.Schema<CalendarDocument>(
         version: { type: Number, required: true },
         myDogs: { type: [mongoose.Schema.Types.Mixed], default: [] },
         dogFriends: { type: [mongoose.Schema.Types.Mixed], default: [] },
+        locations: { type: [mongoose.Schema.Types.Mixed], default: [] },
         events: { type: [mongoose.Schema.Types.Mixed], default: [] },
     },
     {

@@ -28,6 +28,10 @@ export function shiftMonth(
     }
 }
 
+function mondayWeekdayIndex(date: Date): number {
+    return (date.getDay() + 6) % 7
+}
+
 export function buildMonthGrid(
     year: number,
     monthIndex: number,
@@ -35,11 +39,11 @@ export function buildMonthGrid(
 ): MonthGridCell[] {
     const first = new Date(year, monthIndex, 1)
     const start = new Date(first)
-    start.setDate(first.getDate() - first.getDay())
+    start.setDate(first.getDate() - mondayWeekdayIndex(first))
 
     const last = new Date(year, monthIndex + 1, 0)
     const end = new Date(last)
-    end.setDate(last.getDate() + (6 - last.getDay()))
+    end.setDate(last.getDate() + (6 - mondayWeekdayIndex(last)))
 
     const todayKey = toIsoDate(
         today.getFullYear(),

@@ -1,6 +1,7 @@
 import Icon from "@src/shared/ui/atoms/Icon"
 import Link from "@src/shared/ui/atoms/Link"
 import Text from "@src/shared/ui/atoms/Text"
+import LinkCopyButton from "@src/shared/ui/molecules/LinkCopyButton"
 import { joinClassNames } from "@src/shared/utils"
 import type { AddressLinkProps } from "./types.ts"
 import styles from "./AddressLink.module.css"
@@ -12,8 +13,17 @@ function AddressLink({
     as = "span",
     size = "md",
 }: AddressLinkProps) {
+    const url = href?.trim()
     const icon = <Icon name="location" className={styles.icon} />
-    const linked = href ? <Link href={href}>{label}</Link> : null
+    const linked = url ? <Link href={url}>{label}</Link> : null
+    const copyControl = url ? <LinkCopyButton href={url} /> : null
+    const content = (
+        <>
+            {icon}
+            {linked ?? label}
+            {copyControl}
+        </>
+    )
 
     if (as === "p") {
         return (
@@ -23,16 +33,14 @@ function AddressLink({
                 tone="muted"
                 className={joinClassNames(styles.root, className)}
             >
-                {icon}
-                {linked ?? label}
+                {content}
             </Text>
         )
     }
 
     return (
         <span className={joinClassNames(styles.root, className)}>
-            {icon}
-            {linked ?? label}
+            {content}
         </span>
     )
 }

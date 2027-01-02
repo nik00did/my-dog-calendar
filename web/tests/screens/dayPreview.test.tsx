@@ -80,6 +80,9 @@ describe("DayPreviewScreen", () => {
         expect(screen.getByText("Walk")).toBeInTheDocument()
         expect(screen.getByText("Riverside Park")).toBeInTheDocument()
         expect(
+            screen.queryByRole("button", { name: "Copy link" }),
+        ).not.toBeInTheDocument()
+        expect(
             screen.getByRole("button", { name: "Show schedule" }),
         ).toBeInTheDocument()
     })
@@ -104,6 +107,9 @@ describe("DayPreviewScreen", () => {
         const link = await screen.findByRole("link", { name: "Riverside Park" })
 
         expect(link).toHaveAttribute("href", "https://maps.example/riverside")
+        expect(
+            screen.getByRole("button", { name: "Copy link" }),
+        ).toBeInTheDocument()
     })
 
     it("switches to schedule mode with the full hour grid", async () => {

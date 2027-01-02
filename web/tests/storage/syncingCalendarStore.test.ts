@@ -5,6 +5,7 @@ import {
     createCalendarEvent,
     createDogFriend,
     createMyDog,
+    createSavedLocation,
     emptySnapshot,
 } from "@src/domain"
 import { createLocalStorageCalendarStore } from "@src/storage"
@@ -212,7 +213,7 @@ describe("syncing calendar store", () => {
         expect((await store.load()).events[0]?.location).toBe("Unsynced")
     })
 
-    it("PUTs after dog, friend, and event mutations", async () => {
+    it("PUTs after dog, friend, location, and event mutations", async () => {
         const memory = createMemoryStorage()
         const local = createLocalStorageCalendarStore(memory)
         const putRemoteSnapshot = createPutMock(async () => ({ ok: true }))
@@ -232,6 +233,7 @@ describe("syncing calendar store", () => {
         })
         const dog = createMyDog({ name: "Rex" })
         const friend = createDogFriend({ name: "Bella" })
+        const park = createSavedLocation({ name: "Park" })
 
         await store.saveEvent(event)
         await store.removeEvent(event.id)
@@ -239,9 +241,11 @@ describe("syncing calendar store", () => {
         await store.removeMyDog(dog.id)
         await store.saveDogFriend(friend)
         await store.removeDogFriend(friend.id)
+        await store.saveLocation(park)
+        await store.removeLocation(park.id)
         await store.replaceSnapshot(emptySnapshot())
 
-        expect(putRemoteSnapshot).toHaveBeenCalledTimes(6)
+        expect(putRemoteSnapshot).toHaveBeenCalledTimes(8)
     })
 
     it("retries PUT on the next mutation after a failed push", async () => {
