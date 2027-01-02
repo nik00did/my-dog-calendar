@@ -121,7 +121,7 @@ Next public batch after **v1.2**. Ship **together** (one release), not as separa
 | 0 | **Version** `0.1.0` → **`1.2.0`** ✅ | Catch up `package.json` to the **already shipped** GitHub release. Same files, no product change. |
 | 1 | **2.2d** schema ✅ | `locations[]` on snapshot + API parser + store, before any form UI |
 | 2 | **2.2d** event-form UI ✅ | Dropdown of saved places; plus reveals name + link under the dropdown; Add location saves the catalog row |
-| 2e | **2.2e** Copy location URL | Mini copy control on `AddressLink`; Home and day list inherit it. No `href` → no button |
+| 2e | **2.2e** Copy location URL ✅ | Generic `LinkCopyButton` on `AddressLink`; Home and day list inherit it. No `href` → no button |
 | 3 | **2.4a** Dogs list | Replace `/dogs` placeholder (My dogs + Dog friends) |
 | 4 | **2.4b** Dogs CRUD | Create/edit/delete; persist via existing store |
 | 5 | **2.4c** Friend profile | Mockup D: traits, ratings, walk notes from events |
@@ -149,7 +149,7 @@ Design the snapshot shape **before** the form: web `domain` types, API `parseCal
 
 Home and day-preview list already render places through `AddressLink` (`label` + optional `href`). What is missing is a way to copy that URL (Maps link or resolved search URL) to send it elsewhere.
 
-- **UI:** after the location label, a small icon button copies `href` to the clipboard. Finger-sized hit target (~44px), visually quiet (muted glyph, not the accent `Button` icon circle). `aria-label` plus a short `aria-live` “copied” confirmation — no toast system.
+- **UI:** `AddressLink` composes the generic `LinkCopyButton` molecule after the location label. Small icon button copies `href` to the clipboard. Finger-sized hit target (~44px), visually quiet (muted glyph, not the accent `Button` icon circle). `aria-label` plus a short `aria-live` “copied” confirmation — no toast system. Reuse `LinkCopyButton` next to any other URL later; do not fork a location-only copy control.
 - **When:** button only if `href` is set. Location name without a link stays text-only, same as today. Call sites already pass `href` only when `locationLink` exists; they do not change contract.
 - **Copy value:** the resolved URL already on `href` (absolute `https://…` as stored, or Google Maps search from `resolveLocationHref`). Do not copy the place name. `AddressLink` stays presentational — no domain import.
 - **Out of 2.2e:** native share sheet, copy control on the event-form `LocationBlock` inputs, swapping schedule blocks to `AddressLink`, a global toast.
@@ -200,7 +200,7 @@ Calendar visual polish (cells, gradient, tab bar) stays in 2.1 — do not reopen
 | **2.2c Day preview** ✅ | Cell click → `/calendar/day/:date` (schedule + list toggle in header). Schedule: full 0–23 hour grid (scrollable, scroll focuses first event); one hour row per event block. Full height between header and tab bar. Empty day + Add; header plus → create with that date. Event tap → edit; list Edit / Delete inline (any date, including past). Calendar plus stays create. Replaces occupied→edit / empty→create. |
 | **2.3 Home** ✅ (v1) | Pack hub; not a Today tab. **Next event** reads the store: soonest `dateTime` ≥ now (empty card if none); tap through to edit. **v1:** enough for release. Friends carousel **disabled** until **2.4** (`isDisabledDogFriendSection`). |
 | **2.2d Saved locations** ✅ | **v1.3.** Reusable place catalog on the snapshot (`locations[]`: id, name, link). Event form: dropdown of saved places by default; plus reveals name + link under the dropdown, **Add location** appends to the catalog and selects it. Events still store `location` / `locationLink` (copy on pick). Schema + API parser + store in the same slice — details in **Release v1.3**. |
-| **2.2e Copy location URL** | **v1.3.** `AddressLink`: mini copy button writes `href` to the clipboard when a link is present. Home and day-preview list inherit it; no `href` → no button. No snapshot/API change — details in **Release v1.3**. |
+| **2.2e Copy location URL** ✅ | **v1.3.** Generic `LinkCopyButton` molecule; `AddressLink` shows it when `href` is present. Home and day-preview list inherit it; no `href` → no button. No snapshot/API change — details in **Release v1.3**. |
 | **2.4 Dogs / Pack** | **v1.3.** **My dogs** (plural) + friends list; create/edit; friend profile (traits, ratings). |
 | **2.5 Event log + Notes** | Post-event form (notes, takeaways, mood — walk-first); journal / history from profiles. |
 | **2.6 Desktop layout** | Secondary: sidebar/split (mockup F), last; do not block mobile. |

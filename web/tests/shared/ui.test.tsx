@@ -13,6 +13,7 @@ import TextArea from "@src/shared/ui/atoms/TextArea"
 import Link from "@src/shared/ui/atoms/Link"
 import TextInput from "@src/shared/ui/atoms/TextInput"
 import Carousel from "@src/shared/ui/molecules/Carousel"
+import LinkCopyButton from "@src/shared/ui/molecules/LinkCopyButton"
 import NavItem, { type NavEntry } from "@src/shared/ui/molecules/NavItem"
 import SegmentedControl from "@src/shared/ui/molecules/SegmentedControl"
 import BottomTabBar from "@src/shared/ui/organisms/BottomTabBar"
@@ -37,6 +38,7 @@ describe("shared ui", () => {
         expect(atoms.Select).toBe(Select)
         expect(molecules.NavItem).toBe(NavItem)
         expect(molecules.Carousel).toBe(Carousel)
+        expect(molecules.LinkCopyButton).toBe(LinkCopyButton)
         expect(molecules.SegmentedControl).toBe(SegmentedControl)
         expect(organisms.BottomTabBar).toBe(BottomTabBar)
         expect(organisms.DesktopSidebar).toBe(DesktopSidebar)

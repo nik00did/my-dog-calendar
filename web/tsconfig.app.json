@@ -44,6 +44,12 @@
       "@src/shared/ui/molecules/SegmentedControl": [
         "./src/shared/ui/molecules/SegmentedControl/index.ts"
       ],
+      "@src/shared/ui/molecules/AddressLink": [
+        "./src/shared/ui/molecules/AddressLink/index.ts"
+      ],
+      "@src/shared/ui/molecules/LinkCopyButton": [
+        "./src/shared/ui/molecules/LinkCopyButton/index.ts"
+      ],
       "@src/shared/ui/molecules/DayListEventCard": [
         "./src/shared/ui/molecules/DayListEventCard/index.ts"
       ],
